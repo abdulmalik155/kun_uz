@@ -15,6 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -128,8 +129,12 @@ public class ArticleController {
         service.incrementShareCount(articleId, clientIp);
         return ResponseEntity.ok().build();
     }
-    //    13. Increase Article View Count by Article Id
-    //          (article_id)
+
+    @GetMapping(value = "/4-most-read/{id}")
+    public ResponseEntity<List<ArticleShortInfo>> get4MostReadExcept(@PathVariable("id") UUID articleId) {
+        return ResponseEntity.ok(service.get4MostReadExcept(articleId));
+    }
+
     //    12. Get 4 most read articles, except given article id . (Ko'p oqilgan oxirgi 4-ta yangilikni return qiladi, berilgan maqoldagan tashqari)
     //        ArticleShortInfo
 }

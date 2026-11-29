@@ -3,6 +3,8 @@ package kunuz.uz.api.repository.interfaces;
 
 import jakarta.transaction.Transactional;
 import kunuz.uz.api.entity.ProfileEntity;
+import kunuz.uz.api.enums.ProfileRole;
+import kunuz.uz.api.mapper.profile.ProfileShort;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Modifying;
@@ -32,4 +34,14 @@ public interface ProfileRepository extends CrudRepository<ProfileEntity, Long>, 
     Page<ProfileEntity> findAllWithRole(Long adminId, Pageable pageable);
 
     Optional<ProfileEntity> findByIdAndVisibleTrue(Long id);
+
+    @Query(value = "SELECT p.name AS name, " +
+            " p.surname AS surname " +
+            " FROM ProfileEntity AS p " +
+            " INNER JOIN p.roleList AS rL " +
+            " WHERE p.id = ?1 " +
+            " AND p.visible = TRUE " +
+            " AND rL.role = ?2 " +
+            " AND p.status = 'ACTIVE' ")
+    Optional<ProfileShort> findByIdShort(Long id, ProfileRole role);
 }

@@ -16,4 +16,5 @@ public interface ArticleShortMapper {
 
     LocalDateTime getPublishedDate();
 
+    Long getViewCount();
 }

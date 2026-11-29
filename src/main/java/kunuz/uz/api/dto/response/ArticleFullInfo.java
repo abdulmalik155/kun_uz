@@ -36,5 +36,5 @@ public class ArticleFullInfo {
 
     private List<TagShortDTO> tagList;
 
-    private ProfileShortDTO profile;
+    private ProfileShortDTO moderator;
 }

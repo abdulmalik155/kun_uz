@@ -6,6 +6,7 @@ import kunuz.uz.api.dto.response.*;
 import kunuz.uz.api.entity.ArticleEntity;
 import kunuz.uz.api.enums.ArticleStatus;
 import kunuz.uz.api.enums.Language;
+import kunuz.uz.api.enums.ProfileRole;
 import kunuz.uz.api.exceptions.AppBadException;
 import kunuz.uz.api.exceptions.ArticleNotFoundException;
 import kunuz.uz.api.exceptions.UnauthorizedProfileException;
@@ -58,6 +59,9 @@ public class ArticleService {
 
     @Autowired
     private RegionService regionService;
+
+    @Autowired
+    private ProfileService profileService;
 
     @Transactional(rollbackFor = {RuntimeException.class})
     public ArticleResponseDTO create(ArticleRequestDTO dto) {
@@ -221,6 +225,7 @@ public class ArticleService {
         info.setLikeCount(existing.getLikeCount());
         info.setPublishedDate(existing.getPublishedDate());
         info.setTagList(tagService.getAllDTOByArticleId(entityId));
+        info.setModerator(profileService.getByIdShort(existing.getModeratorId(), ProfileRole.ROLE_MODERATOR));
         return info;
     }
 
@@ -263,7 +268,7 @@ public class ArticleService {
     public void incrementViewIfUnique(UUID articleId, String clientIp) {
         String key = "article:view:" + articleId + ":" + clientIp;
         try {
-            boolean saved = redisService.saveIfAbsent(key, LocalDateTime.now().toString(), Duration.ofMinutes(3));
+            boolean saved = redisService.saveIfAbsent(key, LocalDateTime.now().toString(), Duration.ofMillis(1));
             if (!saved) {
                 return;
             }
@@ -300,5 +305,21 @@ public class ArticleService {
         if (updated == 0) {
             redisService.delete(key);
         }
+    }
+
+    public List<ArticleShortInfo> get4MostReadExcept(UUID articleId) {
+        Language language = LanguageUtil.currentLang();
+        List<ArticleShortMapper> shortMapperList = repository.find4MostReadExcept(articleId, language);
+        List<ArticleShortInfo> resultList = new LinkedList<>();
+        for (ArticleShortMapper mapper : shortMapperList) {
+            ArticleShortInfo shortInfo = new ArticleShortInfo();
+            shortInfo.setId(mapper.getId());
+            shortInfo.setTitle(mapper.getTitle());
+            shortInfo.setDescription(mapper.getDescription());
+            shortInfo.setPublishedDate(mapper.getPublishedDate());
+            shortInfo.setViewCount(mapper.getViewCount());
+            resultList.add(shortInfo);
+        }
+        return resultList;
     }
 }

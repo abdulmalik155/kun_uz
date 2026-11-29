@@ -165,6 +165,20 @@ public interface ArticleRepository extends CrudRepository<ArticleEntity, UUID>, 
             """)
     int increaseShareCount(UUID articleId);
 
+    @Query(value = "SELECT a.id AS id, " +
+            " a.title AS title, " +
+            " a.description AS description, " +
+            " a.imageId AS imageId, " +
+            " a.publishedDate AS publishedDate," +
+            " a.viewCount AS viewCount " +
+            " FROM ArticleEntity AS a " +
+            " WHERE a.id <> ?1 " +
+            " AND a.language = ?2 " +
+            " AND a.visible = TRUE " +
+            " AND a.status = 'PUBLISHED' " +
+            " ORDER BY a.viewCount DESC, a.publishedDate DESC " +
+            " LIMIT 4")
+    List<ArticleShortMapper> find4MostReadExcept(UUID articleId, Language language);
 
 
 //    @Query(value = "SELECT a " +

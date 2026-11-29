@@ -40,7 +40,9 @@ public class SecurityConfig {
 
     public static final String[] AUTH_WHITELIST = {
             "/api/v1/auth/login",
-            "/api/v1/auth/registration"
+            "/api/v1/auth/registration",
+            "/api/v1/article/{id}/view",
+            "/api/v1/article/{id}/share",
     };
 
     @Bean

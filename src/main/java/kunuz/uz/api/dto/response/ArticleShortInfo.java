@@ -10,19 +10,11 @@ import java.util.UUID;
 @Getter
 @Setter
 public class ArticleShortInfo {
-    //    UUID getId();
-    //
-    //    String getTitle();
-    //
-    //    String getDescription();
-    //
-    //    String getImageId();
-    //
-    //    LocalDateTime getPublishedDate();
+
     private UUID id;
     private String title;
     private String description;
     private AttachResponseDTO image;
     private LocalDateTime publishedDate;
-
+    private Long viewCount;
 }
