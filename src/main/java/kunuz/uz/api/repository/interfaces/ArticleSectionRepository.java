@@ -57,4 +57,19 @@ public interface ArticleSectionRepository extends CrudRepository<ArticleSectionE
     List<SectionShort> findAllByArticleIdAndLang(@Param(value = "article_id") UUID articleId,
                                                   @Param(value = "lang") String language);
 
+    @Query(value = "SELECT ac.articleId AS articleId, " +
+            " section.id AS id, " +
+            " section.key AS key, " +
+            " (CASE :lang " +
+            "      WHEN 'UZ' THEN section.nameUz " +
+            "      WHEN 'RU' THEN section.nameRu " +
+            "      WHEN 'EN' THEN section.nameEn " +
+            "           ELSE section.nameUz " +
+            "      END " +
+            ") AS name " +
+            " FROM ArticleSectionEntity AS ac " +
+            " INNER JOIN ac.section AS section" +
+            " WHERE ac.articleId IN :articleIds ")
+    List<SectionShort> findAllByArticleIdListAndLang(@Param(value = "articleIds") List<UUID> articleIds,
+                                                     @Param(value = "lang") String language);
 }

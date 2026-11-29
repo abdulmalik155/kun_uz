@@ -80,10 +80,8 @@ public class ArticleController {
     }
 
     @PostMapping(value = "/last-12")
-    public ResponseEntity<Page<ArticleShortInfo>> getLast12Except(@RequestBody ArticleListDTO dto,
-                                                                  @RequestParam(value = "page", defaultValue = "1") int page,
-                                                                  @RequestParam(value = "size", defaultValue = "12") int size) {
-        return ResponseEntity.ok(service.getLast12Except(dto, page, size));
+    public ResponseEntity<Page<ArticleShortInfo>> getLast12Except(@RequestBody ArticleListDTO dto) {
+        return ResponseEntity.ok(service.getLast12Except(dto));
     }
 
     @GetMapping(value = "/by-category")
@@ -94,10 +92,9 @@ public class ArticleController {
     }
 
     @GetMapping(value = "/by-region")
-    public ResponseEntity<Page<ArticleFullInfo>> getByRegionId(@RequestHeader(value = "region-id") Integer regionId,
-                                                               @RequestParam(value = "page", defaultValue = "1") int page,
-                                                               @RequestParam(value = "size", defaultValue = "10") int size) {
-        return ResponseEntity.ok(service.getByRegionId(page, size, regionId));
+    public ResponseEntity<Page<ArticleFullInfo>> findLastNByRegionId(@RequestHeader(value = "region-id") Integer regionId,
+                                                               @RequestParam(value = "limit", defaultValue = "10") int size) {
+        return ResponseEntity.ok(service.findLastNByRegionId(size, regionId));
     }
 
     @GetMapping(value = "/by-id-and-lang")
@@ -114,10 +111,8 @@ public class ArticleController {
 
     @GetMapping(value = "/last-4-by-section")
     public ResponseEntity<Page<ArticleShortInfo>> getLast4BySectionId(@RequestHeader("article-id") UUID articleId,
-                                                                      @RequestHeader(value = "section-id") Integer sectionId,
-                                                                      @RequestParam(value = "page", defaultValue = "1") int page,
-                                                                      @RequestParam(value = "size", defaultValue = "4") int size) {
-        return ResponseEntity.ok(service.getLast4BySectionId(articleId, sectionId, page, size));
+                                                                      @RequestHeader(value = "section-id") Integer sectionId) {
+        return ResponseEntity.ok(service.getLast4BySectionId(articleId, sectionId));
     }
 
     @PostMapping(value = "/{id}/view")

@@ -3,6 +3,7 @@ package kunuz.uz.api.repository.interfaces;
 import jakarta.transaction.Transactional;
 import kunuz.uz.api.entity.ArticleEntity;
 import kunuz.uz.api.enums.Language;
+import kunuz.uz.api.mapper.article.ArticleFullMapper;
 import kunuz.uz.api.mapper.article.ArticleShortMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -94,15 +95,23 @@ public interface ArticleRepository extends CrudRepository<ArticleEntity, UUID>, 
                                                    @Param("language") Language language,
                                                    Pageable request);
 
-    @Query(value = "SELECT a " +
+    @Query(value = "SELECT a.id AS id, " +
+            " a.title AS title, " +
+            " a.description AS description, " +
+            " a.content AS content, " +
+            " a.sharedCount AS sharedCount, " +
+            " a.publishedDate AS publishedDate, " +
+            " a.viewCount AS viewCount, " +
+            " a.likeCount AS likeCount " +
             " FROM ArticleEntity AS a " +
             " INNER JOIN a.region AS r " +
             " WHERE r.id = :regionId " +
             " AND a.language = :language " +
             " AND a.visible = TRUE " +
             " AND a.status = 'PUBLISHED'")
-    Page<ArticleEntity> findLastNByRegionId(@Param("regionId") Integer regionId,
-                                            @Param("language") Language language, Pageable request);
+    Page<ArticleFullMapper> findLastNByRegionId(@Param("regionId") Integer regionId,
+                                                @Param("language") Language language,
+                                                Pageable request);
 
     @Query(value = "SELECT a.id AS id, " +
             " a.title AS title, " +

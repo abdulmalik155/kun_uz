@@ -5,8 +5,8 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class TagResponseDTO {
-
+public class CategoryShortDTO {
     private Integer id;
+    private String key;
     private String name;
 }

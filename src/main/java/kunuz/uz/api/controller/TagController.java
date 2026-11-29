@@ -1,7 +1,7 @@
 package kunuz.uz.api.controller;
 
 import kunuz.uz.api.dto.request.TagRequestDTO;
-import kunuz.uz.api.dto.response.TagResponseDTO;
+import kunuz.uz.api.dto.response.TagShortDTO;
 import kunuz.uz.api.service.TagService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -24,7 +24,7 @@ public class TagController {
     }
 
     @GetMapping(value = "")
-    public ResponseEntity<List<TagResponseDTO>> list() {
+    public ResponseEntity<List<TagShortDTO>> list() {
         return ResponseEntity.ok(service.list());
     }
 }

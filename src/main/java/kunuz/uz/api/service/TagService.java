@@ -1,7 +1,7 @@
 package kunuz.uz.api.service;
 
 import kunuz.uz.api.dto.request.TagRequestDTO;
-import kunuz.uz.api.dto.response.TagResponseDTO;
+import kunuz.uz.api.dto.response.TagShortDTO;
 import kunuz.uz.api.entity.TagEntity;
 import kunuz.uz.api.repository.interfaces.TagRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,10 +31,10 @@ public class TagService {
         repository.save(entity);
     }
 
-    public List<TagResponseDTO> list() {
-        List<TagResponseDTO> list = new LinkedList<>();
+    public List<TagShortDTO> list() {
+        List<TagShortDTO> list = new LinkedList<>();
         for (TagEntity entity : repository.findAll()) {
-            TagResponseDTO dto = new TagResponseDTO();
+            TagShortDTO dto = new TagShortDTO();
             dto.setId(entity.getId());
             dto.setName(entity.getName());
             list.add(dto);

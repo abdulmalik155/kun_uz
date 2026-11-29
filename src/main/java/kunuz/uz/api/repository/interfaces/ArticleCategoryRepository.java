@@ -59,4 +59,20 @@ public interface ArticleCategoryRepository extends CrudRepository<ArticleCategor
     List<CategoryShort> findAllByArticleIdAndLang(@Param(value = "article_id") UUID articleId,
                                                    @Param(value = "lang") String language);
 
+    @Query(value = "SELECT ac.articleId AS articleId, " +
+            " category.id AS id, " +
+            " category.key AS key, " +
+            " (CASE :lang " +
+            "      WHEN 'UZ' THEN category.nameUz " +
+            "      WHEN 'RU' THEN category.nameRu " +
+            "      WHEN 'EN' THEN category.nameEn " +
+            "           ELSE category.nameUz " +
+            "      END " +
+            ") AS name " +
+            " FROM ArticleCategoryEntity AS ac " +
+            " INNER JOIN ac.category AS category" +
+            " WHERE ac.articleId IN :article_ids ")
+    List<CategoryShort> findAllByArticleIdListAndLang(@Param(value = "article_ids") List<UUID> articleId,
+                                                   @Param(value = "lang") String language);
+
 }

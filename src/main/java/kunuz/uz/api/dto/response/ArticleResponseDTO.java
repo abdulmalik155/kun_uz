@@ -29,5 +29,5 @@ public class ArticleResponseDTO {
 
     private LocalDateTime createdDate;
 
-    private List<TagResponseDTO> tagList;
+    private List<TagShortDTO> tagList;
 }

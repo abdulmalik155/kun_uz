@@ -2,15 +2,14 @@ package kunuz.uz.api.service;
 
 import kunuz.uz.api.dto.request.ArticleListDTO;
 import kunuz.uz.api.dto.request.ArticleRequestDTO;
-import kunuz.uz.api.dto.response.ArticleFullInfo;
-import kunuz.uz.api.dto.response.ArticleResponseDTO;
-import kunuz.uz.api.dto.response.ArticleShortInfo;
+import kunuz.uz.api.dto.response.*;
 import kunuz.uz.api.entity.ArticleEntity;
 import kunuz.uz.api.enums.ArticleStatus;
 import kunuz.uz.api.enums.Language;
 import kunuz.uz.api.exceptions.AppBadException;
 import kunuz.uz.api.exceptions.ArticleNotFoundException;
 import kunuz.uz.api.exceptions.UnauthorizedProfileException;
+import kunuz.uz.api.mapper.article.ArticleFullMapper;
 import kunuz.uz.api.mapper.article.ArticleShortMapper;
 import kunuz.uz.api.repository.interfaces.ArticleRepository;
 import kunuz.uz.api.util.ArticleUtil;
@@ -30,6 +29,7 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -55,6 +55,9 @@ public class ArticleService {
 
     @Autowired
     private RedisService redisService;
+
+    @Autowired
+    private RegionService regionService;
 
     @Transactional(rollbackFor = {RuntimeException.class})
     public ArticleResponseDTO create(ArticleRequestDTO dto) {
@@ -136,16 +139,14 @@ public class ArticleService {
     public Page<ArticleShortInfo> getBySectionId(int page, int size, Integer sectionId) {
         PaginationUtil.check(page, size);
         page--;
-        PageRequest request = PageRequest.of(page, size, Sort.by("createdDate").descending());
+        PageRequest request = PageRequest.of(page, size, Sort.by("publishedDate").descending());
         Language language = LanguageUtil.currentLang();
         Page<ArticleShortMapper> entities = repository.findLastNBySectionId(sectionId, language, request);
         return new PageImpl<>(toShortInfoList(entities.getContent()), entities.getPageable(), entities.getTotalElements());
     }
 
-    public Page<ArticleShortInfo> getLast12Except(ArticleListDTO dto, int page, int size) {
-        PaginationUtil.check(page, size);
-        page--;
-        PageRequest request = PageRequest.of(page, size, Sort.by("createdDate").descending());
+    public Page<ArticleShortInfo> getLast12Except(ArticleListDTO dto) {
+        PageRequest request = PageRequest.of(0, 12, Sort.by("publishedDate").descending());
         Language language = LanguageUtil.currentLang();
         Page<ArticleShortMapper> entities = repository.findLast12Except(dto.getArticleIds(), language, request);
         return new PageImpl<>(toShortInfoList(entities.getContent()), entities.getPageable(), entities.getTotalElements());
@@ -154,40 +155,79 @@ public class ArticleService {
     public Page<ArticleShortInfo> getByCategoryId(int page, int size, Integer categoryId) {
         PaginationUtil.check(page, size);
         page--;
-        PageRequest request = PageRequest.of(page, size, Sort.by("createdDate").descending());
+        PageRequest request = PageRequest.of(page, size, Sort.by("publishedDate").descending());
         Language language = LanguageUtil.currentLang();
         Page<ArticleShortMapper> entities = repository.findLastNByCategoryId(categoryId, language, request);
         return new PageImpl<>(toShortInfoList(entities.getContent()), entities.getPageable(), entities.getTotalElements());
     }
 
-    public Page<ArticleFullInfo> getByRegionId(int page, int size, Integer regionId) {
-        PaginationUtil.check(page, size);
-        page--;
-        PageRequest request = PageRequest.of(page, size, Sort.by("createdDate").descending());
+    public Page<ArticleFullInfo> findLastNByRegionId(int size, Integer regionId) {
+        PageRequest request = PageRequest.of(0, size, Sort.by("publishedDate").descending());
         Language language = LanguageUtil.currentLang();
-        Page<ArticleEntity> entities = repository.findLastNByRegionId(regionId, language, request);
-        List<ArticleFullInfo> list = new LinkedList<>();
-        for (ArticleEntity entity : entities.getContent()) {
-            ArticleFullInfo info = toFullInfo(entity);
-            list.add(info);
+        Page<ArticleFullMapper> fullInfoPage = repository.findLastNByRegionId(regionId, language, request);
+        List<UUID> articleIdList = new LinkedList<>();
+        for (ArticleFullMapper articleFullMapper : fullInfoPage.getContent()) {
+            articleIdList.add(articleFullMapper.getId());
         }
-        return new PageImpl<>(list, entities.getPageable(), entities.getTotalElements());
+        Map<UUID, RegionShortDTO> regionShortDTOMap = regionService.getAllByArticleIdList(articleIdList, language);
+        Map<UUID, List<CategoryShortDTO>> categoryShortDTOMap = categoryService.findAllByArticleIdListAndLang(articleIdList, language);
+        Map<UUID, List<SectionShortDTO>> sectionShortDTOMap = sectionService.findAllByArticleIdListAndLang(articleIdList, language);
+        Map<UUID, List<TagShortDTO>> tagShortDTOMap = tagService.getAllDTOByArticleIdList(articleIdList);
+        List<ArticleFullInfo> result = toFullInfoList(fullInfoPage.getContent());
+        for (ArticleFullInfo info : result) {
+            UUID articleId = info.getId();
+            info.setRegion(regionShortDTOMap.get(articleId));
+            info.setCategoryList(categoryShortDTOMap.get(articleId));
+            info.setSectionList(sectionShortDTOMap.get(articleId));
+            info.setTagList(tagShortDTOMap.get(articleId));
+        }
+        return new PageImpl<>(result, fullInfoPage.getPageable(), fullInfoPage.getTotalElements());
     }
 
-    /// TODO gotta add the language uz ru en in article entity and then get it by id and lang
+    public List<ArticleFullInfo> toFullInfoList(List<ArticleFullMapper> fullMapperList) {
+        List<ArticleFullInfo> result = new LinkedList<>();
+        for (ArticleFullMapper articleFullMapper : fullMapperList) {
+            ArticleFullInfo info = new ArticleFullInfo();
+            info.setId(articleFullMapper.getId());
+            info.setTitle(articleFullMapper.getTitle());
+            info.setDescription(articleFullMapper.getDescription());
+            info.setContent(articleFullMapper.getContent());
+            info.setSharedCount(articleFullMapper.getSharedCount());
+            info.setViewCount(articleFullMapper.getViewCount());
+            info.setPublishedDate(articleFullMapper.getPublishedDate());
+            info.setLikeCount(articleFullMapper.getLikeCount());
+            result.add(info);
+        }
+        return result;
+    }
+
     public ArticleFullInfo getByIdAndLang(UUID articleId) {
         Language language = LanguageUtil.currentLang();
         ArticleEntity existing = getOrThrow(articleId);
         if (!existing.getLanguage().equals(language)) {
             throw new AppBadException("Given article is not in chosen language");
         }
-        return toFullInfo(existing);
+        UUID entityId = existing.getId();
+        ArticleFullInfo info = new ArticleFullInfo();
+        info.setId(entityId);
+        info.setTitle(existing.getTitle());
+        info.setDescription(existing.getDescription());
+        info.setContent(existing.getContent());
+        info.setSharedCount(existing.getSharedCount());
+        info.setRegion(regionService.getByArticleId(entityId, language));
+        info.setCategoryList(categoryService.findAllByArticleIdAndLang(entityId, language));
+        info.setSectionList(sectionService.findAllByArticleIdAndLang(entityId, language));
+        info.setViewCount(existing.getViewCount());
+        info.setLikeCount(existing.getLikeCount());
+        info.setPublishedDate(existing.getPublishedDate());
+        info.setTagList(tagService.getAllDTOByArticleId(entityId));
+        return info;
     }
 
     public Page<ArticleShortInfo> getByTagName(int page, int size, String tagName) {
         PaginationUtil.check(page, size);
         page--;
-        PageRequest request = PageRequest.of(page, size, Sort.by("createdDate").descending());
+        PageRequest request = PageRequest.of(page, size, Sort.by("publishedDate").descending());
         Language language = LanguageUtil.currentLang();
         Page<ArticleShortMapper> entities = repository.findLastNByTagName(tagName.trim(), language, request);
         return new PageImpl<>(toShortInfoList(entities.getContent()), entities.getPageable(), entities.getTotalElements());
@@ -212,28 +252,8 @@ public class ArticleService {
         return shortInfoList;
     }
 
-    private ArticleFullInfo toFullInfo(ArticleEntity entity) {
-        //TODO gotta fix n + 1 problem here
-        Language language = LanguageUtil.currentLang();
-        ArticleFullInfo info = new ArticleFullInfo();
-        info.setId(entity.getId());
-        info.setTitle(entity.getTitle());
-        info.setDescription(entity.getDescription());
-        info.setContent(entity.getContent());
-        info.setSharedCount(entity.getSharedCount());
-        info.setRegionId(entity.getRegionId());
-        info.setCategoryList(categoryService.findAllByArticleIdAndLang(entity.getId(), language));
-        info.setSectionList(sectionService.findAllByArticleIdAndLang(entity.getId(), language));
-        info.setViewCount(entity.getViewCount());
-        info.setLikeCount(entity.getLikeCount());
-        info.setTagList(tagService.getAllByArticleIdShort(entity.getId()));
-        return info;
-    }
-
-    public Page<ArticleShortInfo> getLast4BySectionId(UUID articleId, Integer sectionId, int page, int size) {
-        PaginationUtil.check(page, size);
-        page--;
-        PageRequest request = PageRequest.of(page, size, Sort.by("createdDate").descending());
+    public Page<ArticleShortInfo> getLast4BySectionId(UUID articleId, Integer sectionId) {
+        PageRequest request = PageRequest.of(0, 4, Sort.by("publishedDate").descending());
         Language language = LanguageUtil.currentLang();
         Page<ArticleShortMapper> entities = repository.findLast4BySectionIdExcept(sectionId, articleId, language, request);
         return new PageImpl<>(toShortInfoList(entities.getContent()), entities.getPageable(), entities.getTotalElements());
@@ -265,19 +285,19 @@ public class ArticleService {
 
         try {
             String sharedCountStr = redisService.get(key);
-            if(sharedCountStr != null){
-                if(Long.parseLong(sharedCountStr) == 5){
+            if (sharedCountStr != null) {
+                if (Long.parseLong(sharedCountStr) == 5) {
                     throw new AppBadException("Sharing is temporarily not allowed");
                 }
             }
-             redisService.increment(key,  Duration.ofHours(1));
+            redisService.increment(key, Duration.ofHours(1));
         } catch (RedisConnectionFailureException e) {
             e.printStackTrace();
             System.out.println("Iye exceptionku bu incrementShareCount : RedisConnectionFailureException");
             throw new RuntimeException("Something went wrong :(", e);
         }
         int updated = repository.increaseShareCount(articleId);
-        if(updated == 0){
+        if (updated == 0) {
             redisService.delete(key);
         }
     }

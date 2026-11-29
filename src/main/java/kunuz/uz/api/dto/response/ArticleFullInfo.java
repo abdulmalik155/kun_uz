@@ -1,12 +1,7 @@
 package kunuz.uz.api.dto.response;
 
 
-import kunuz.uz.api.entity.ArticleCategoryEntity;
-import kunuz.uz.api.entity.ArticleSectionEntity;
-import kunuz.uz.api.entity.ArticleTagEntity;
-import kunuz.uz.api.mapper.category.CategoryShort;
-import kunuz.uz.api.mapper.section.SectionShort;
-import kunuz.uz.api.mapper.tag.TagShort;
+import kunuz.uz.api.mapper.region.RegionShort;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -27,11 +22,11 @@ public class ArticleFullInfo {
 
     private Long sharedCount;
 
-    private Integer regionId;
+    private RegionShortDTO region;
 
-    private List<CategoryShort> categoryList;
+    private List<CategoryShortDTO> categoryList;
 
-    private List<SectionShort> sectionList;
+    private List<SectionShortDTO> sectionList;
 
     private LocalDateTime publishedDate;
 
@@ -39,5 +34,7 @@ public class ArticleFullInfo {
 
     private Long likeCount;
 
-    private List<TagShort> tagList;
+    private List<TagShortDTO> tagList;
+
+    private ProfileShortDTO profile;
 }

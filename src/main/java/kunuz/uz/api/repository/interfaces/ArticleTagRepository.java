@@ -40,4 +40,11 @@ public interface ArticleTagRepository extends CrudRepository<ArticleTagEntity, I
             " WHERE at.articleId = ?1 ")
     List<TagEntity> findAllByArticleId(UUID articleId);
 
+    @Query(value = "SELECT at.articleId AS articleId, " +
+            " t.id AS id, " +
+            " t.name AS name " +
+            " FROM ArticleTagEntity AS at " +
+            " INNER JOIN at.tag AS t " +
+            " WHERE at.articleId IN ?1 ")
+    List<TagShort> findAllByArticleIdList(List<UUID> articleIdList);
 }

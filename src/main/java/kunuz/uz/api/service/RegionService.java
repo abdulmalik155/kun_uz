@@ -2,8 +2,10 @@ package kunuz.uz.api.service;
 
 import kunuz.uz.api.dto.request.RegionRequestDTO;
 import kunuz.uz.api.dto.response.RegionResponseDTO;
+import kunuz.uz.api.dto.response.RegionShortDTO;
 import kunuz.uz.api.entity.RegionEntity;
 import kunuz.uz.api.enums.Language;
+import kunuz.uz.api.exceptions.AppBadException;
 import kunuz.uz.api.exceptions.UnauthorizedProfileException;
 import kunuz.uz.api.exceptions.region.RegionExistsException;
 import kunuz.uz.api.exceptions.region.RegionNotFoundException;
@@ -14,8 +16,7 @@ import kunuz.uz.api.util.SecurityUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 public class RegionService {
@@ -26,7 +27,7 @@ public class RegionService {
     @Autowired
     private RegionUtil util;
 
-    public RegionResponseDTO create( RegionRequestDTO newDto) {
+    public RegionResponseDTO create(RegionRequestDTO newDto) {
         checkKeyAndOrder(newDto);
         RegionEntity entity = util.toEntity(newDto, new RegionEntity());
         entity.setVisible(true);
@@ -36,7 +37,7 @@ public class RegionService {
         return responseDTO;
     }
 
-    public RegionResponseDTO update( Integer regionId, RegionRequestDTO dto) {
+    public RegionResponseDTO update(Integer regionId, RegionRequestDTO dto) {
         checkKeyAndOrder(regionId, dto);
         RegionEntity existing = getEntityOrThrow(regionId);
         if (!existing.getAdminId().equals(SecurityUtil.currentUserId()))
@@ -46,9 +47,10 @@ public class RegionService {
         return responseDTO;
     }
 
-    public void delete( Integer id) {
+    public void delete(Integer id) {
         RegionEntity existing = getEntityOrThrow(id);
-        if(!existing.getAdminId().equals(SecurityUtil.currentUserId())) throw new UnauthorizedProfileException("Unauthorized to delete this region");
+        if (!existing.getAdminId().equals(SecurityUtil.currentUserId()))
+            throw new UnauthorizedProfileException("Unauthorized to delete this region");
         repository.updateVisibleById(id);
     }
 
@@ -91,5 +93,33 @@ public class RegionService {
         if (optionalOrder.isPresent() && !optionalOrder.get().getId().equals(id)) {
             throw new IllegalArgumentException("This position is taken");
         }
+    }
+
+    public RegionShortDTO getByArticleId(UUID articleId, Language language){
+        Optional<RegionShort> regionShort = repository.findByArticleId(articleId, language.name());
+        if(regionShort.isEmpty()){
+            throw new AppBadException("Region was not found for this article");
+        }
+        RegionShort region = regionShort.get();
+        RegionShortDTO dto = new RegionShortDTO();
+        dto.setId(region.getId());
+        dto.setName(region.getName());
+        dto.setKey(region.getKey());
+        return dto;
+    }
+
+
+    public Map<UUID, RegionShortDTO> getAllByArticleIdList(List<UUID> articleIds, Language language) {
+        List<RegionShort> resultList = repository.findAllByArticleIdList(articleIds, language.name());
+        Map<UUID, RegionShortDTO> regionShortDTOMap = new LinkedHashMap<>();
+        for (RegionShort regionShort : resultList) {
+            UUID articleId = regionShort.getArticleId();
+            RegionShortDTO dto = new RegionShortDTO();
+            dto.setId(regionShort.getId());
+            dto.setKey(regionShort.getKey());
+            dto.setName(regionShort.getName());
+            regionShortDTOMap.put(articleId, dto);
+        }
+        return regionShortDTOMap;
     }
 }
