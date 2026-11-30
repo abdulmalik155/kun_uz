@@ -118,16 +118,13 @@ public class ArticleController {
         return ResponseEntity.ok(service.filterForSimpleUsers(filterDTO, page,size));
     }
 
-    @PostMapping(value = "/public/filter/moderator")
+    @PostMapping(value = "/filter/moderator")
     public ResponseEntity<Page<ArticleShortInfo>> filterForModerator(@RequestBody ArticleFilterDTOForModerator filterDTO,
                                                                        @RequestParam(value = "page", defaultValue = "1") int page,
                                                                        @RequestParam(value = "size", defaultValue = "10") int size){
         return ResponseEntity.ok(service.filterForModerator(filterDTO, page,size));
     }
 
-    //    15. Filter Article (title,region_id,category_id,published_date_from,published_date_to) with Pagination (PUBLISHER)
-    //        (Bu API oddiy foydalanuvchilar uchun search/qidirish uchun ishlatiladi. Berilgan parameter-lari orqali search qilish mumkun. Bu api faqat PUBLISH bo'lgan maqolalarni retunr qiladi xalos.)
-    //        ArticleShortInfo
     //    16. Filter Article for Moderators
     //       (title,region_id,category_id,crated_date_from,created_date_to
     //        published_date_from,published_date_to,status) with Pagination (MODERATOR)

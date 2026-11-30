@@ -359,6 +359,8 @@ public class ArticleService {
     }
 
     public Page<ArticleShortInfo> filterForModerator(ArticleFilterDTOForModerator filterDTO, int page, int size) {
+        PaginationUtil.check(page,size);
+        page--;
         Language language = LanguageUtil.currentLang();
         Page<ArticleEntity> result = customRepository.filterForModerator(filterDTO,page,size, language);
         return new PageImpl<>(toShortInfoFromEntityList(result.getContent()), result.getPageable(), result.getTotalElements());
