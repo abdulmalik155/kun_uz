@@ -1,8 +1,10 @@
 package kunuz.uz.api.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
+import kunuz.uz.api.dto.request.ArticleFilterDTOForModerator;
 import kunuz.uz.api.dto.request.ArticleListDTO;
 import kunuz.uz.api.dto.request.ArticleRequestDTO;
+import kunuz.uz.api.dto.request.profile.ArticleFilterDTO;
 import kunuz.uz.api.dto.response.ArticleFullInfo;
 import kunuz.uz.api.dto.response.ArticleResponseDTO;
 import kunuz.uz.api.dto.response.ArticleShortInfo;
@@ -22,32 +24,6 @@ import java.util.UUID;
 @RequestMapping(value = "/api/v1/article")
 public class ArticleController {
 
-    //    12. Get 4 most read articles, except given article id . (Ko'p oqilgan oxirgi 4-ta yangilikni return qiladi, berilgan maqoldagan tashqari)
-    //        ArticleShortInfo
-    //    13. Increase Article View Count by Article Id
-    //          (article_id)
-    //    14. Increase Share View Count by Article Id
-    //             (article_id)
-    //    15. Filter Article (title,region_id,category_id,published_date_from,published_date_to) with Pagination (PUBLISHER)
-    //        (Bu API oddiy foydalanuvchilar uchun search/qidirish uchun ishlatiladi. Berilgan parameter-lari orqali search qilish mumkun. Bu api faqat PUBLISH bo'lgan maqolalarni retunr qiladi xalos.)
-    //        ArticleShortInfo
-    //    16. Filter Article for Moderators
-    //       (title,region_id,category_id,crated_date_from,created_date_to
-    //        published_date_from,published_date_to,status) with Pagination (MODERATOR)
-    //       (Bu API faqat moderator uchun ishlaydi. Bu API faqat moderatorning maqolalarini return qiladi. Sear qilsa ham o'zining maqolalari orasidan search qiladi. Maqolaning statusi hohlagan bo'lishi mumkun.)
-    //       ArticleShortInfo
-    //    17. Filter Article for Moderators
-    //         (title,region_id,category_id,crated_date_from,created_date_to
-    //          published_date_from,published_date_to,moderator_id,publisher_id,status) with Pagination (PUBLISHER)
-    //          (Bu API larcha Publisher-lar tamonidan ishlatiladi. Maqolaning statu-si har qadnay bo'lishi mumkun.)
-    //          ArticleShortInfo
-    //
-    //    ArticleShortInfo
-    //         id(uuid),title,description,image(id,url),published_date
-    //    ArticleFullInfo
-    //    id(uuid),title,description,content,shared_count,
-    //        region(key,name),categoryList[{key,name},{}], sectionList[{id,name},{id,name}] published_date,view_count,like_count,
-    //        tagList[name,name]
     @Autowired
     private ArticleService service;
 
@@ -135,6 +111,38 @@ public class ArticleController {
         return ResponseEntity.ok(service.get4MostReadExcept(articleId));
     }
 
-    //    12. Get 4 most read articles, except given article id . (Ko'p oqilgan oxirgi 4-ta yangilikni return qiladi, berilgan maqoldagan tashqari)
+    @PostMapping(value = "/public/filter")
+    public ResponseEntity<Page<ArticleShortInfo>> filterForSimpleUsers(@RequestBody ArticleFilterDTO filterDTO,
+                                                                       @RequestParam(value = "page", defaultValue = "1") int page,
+                                                                       @RequestParam(value = "size", defaultValue = "10") int size){
+        return ResponseEntity.ok(service.filterForSimpleUsers(filterDTO, page,size));
+    }
+
+    @PostMapping(value = "/public/filter/moderator")
+    public ResponseEntity<Page<ArticleShortInfo>> filterForModerator(@RequestBody ArticleFilterDTOForModerator filterDTO,
+                                                                       @RequestParam(value = "page", defaultValue = "1") int page,
+                                                                       @RequestParam(value = "size", defaultValue = "10") int size){
+        return ResponseEntity.ok(service.filterForModerator(filterDTO, page,size));
+    }
+
+    //    15. Filter Article (title,region_id,category_id,published_date_from,published_date_to) with Pagination (PUBLISHER)
+    //        (Bu API oddiy foydalanuvchilar uchun search/qidirish uchun ishlatiladi. Berilgan parameter-lari orqali search qilish mumkun. Bu api faqat PUBLISH bo'lgan maqolalarni retunr qiladi xalos.)
     //        ArticleShortInfo
+    //    16. Filter Article for Moderators
+    //       (title,region_id,category_id,crated_date_from,created_date_to
+    //        published_date_from,published_date_to,status) with Pagination (MODERATOR)
+    //       (Bu API faqat moderator uchun ishlaydi. Bu API faqat moderatorning maqolalarini return qiladi. Sear qilsa ham o'zining maqolalari orasidan search qiladi. Maqolaning statusi hohlagan bo'lishi mumkun.)
+    //       ArticleShortInfo
+    //    17. Filter Article for Moderators
+    //         (title,region_id,category_id,crated_date_from,created_date_to
+    //          published_date_from,published_date_to,moderator_id,publisher_id,status) with Pagination (PUBLISHER)
+    //          (Bu API larcha Publisher-lar tamonidan ishlatiladi. Maqolaning statu-si har qadnay bo'lishi mumkun.)
+    //          ArticleShortInfo
+    //
+    //    ArticleShortInfo
+    //         id(uuid),title,description,image(id,url),published_date
+    //    ArticleFullInfo
+    //    id(uuid),title,description,content,shared_count,
+    //        region(key,name),categoryList[{key,name},{}], sectionList[{id,name},{id,name}] published_date,view_count,like_count,
+    //        tagList[name,name]
 }

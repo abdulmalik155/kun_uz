@@ -1,7 +1,9 @@
 package kunuz.uz.api.service;
 
+import kunuz.uz.api.dto.request.ArticleFilterDTOForModerator;
 import kunuz.uz.api.dto.request.ArticleListDTO;
 import kunuz.uz.api.dto.request.ArticleRequestDTO;
+import kunuz.uz.api.dto.request.profile.ArticleFilterDTO;
 import kunuz.uz.api.dto.response.*;
 import kunuz.uz.api.entity.ArticleEntity;
 import kunuz.uz.api.enums.ArticleStatus;
@@ -12,6 +14,7 @@ import kunuz.uz.api.exceptions.ArticleNotFoundException;
 import kunuz.uz.api.exceptions.UnauthorizedProfileException;
 import kunuz.uz.api.mapper.article.ArticleFullMapper;
 import kunuz.uz.api.mapper.article.ArticleShortMapper;
+import kunuz.uz.api.repository.custom.classes.ArticleCustomRepository;
 import kunuz.uz.api.repository.interfaces.ArticleRepository;
 import kunuz.uz.api.util.ArticleUtil;
 import kunuz.uz.api.util.LanguageUtil;
@@ -62,6 +65,9 @@ public class ArticleService {
 
     @Autowired
     private ProfileService profileService;
+
+    @Autowired
+    private ArticleCustomRepository customRepository;
 
     @Transactional(rollbackFor = {RuntimeException.class})
     public ArticleResponseDTO create(ArticleRequestDTO dto) {
@@ -245,6 +251,7 @@ public class ArticleService {
         shortInfo.setDescription(mapper.getDescription());
 //        shortInfo.setImage(mapper.getImage().toResponseDTO());
         shortInfo.setPublishedDate(mapper.getPublishedDate());
+        shortInfo.setViewCount(mapper.getViewCount());
         return shortInfo;
     }
 
@@ -252,6 +259,26 @@ public class ArticleService {
         List<ArticleShortInfo> shortInfoList = new LinkedList<>();
         for (ArticleShortMapper mapper : mapperList) {
             ArticleShortInfo info = toShortInfo(mapper);
+            shortInfoList.add(info);
+        }
+        return shortInfoList;
+    }
+
+    private ArticleShortInfo toShortInfo(ArticleEntity entity) {
+        ArticleShortInfo shortInfo = new ArticleShortInfo();
+        shortInfo.setId(entity.getId());
+        shortInfo.setTitle(entity.getTitle());
+        shortInfo.setDescription(entity.getDescription());
+//        shortInfo.setImage(entity.getImage().toResponseDTO());
+        shortInfo.setPublishedDate(entity.getPublishedDate());
+        shortInfo.setViewCount(entity.getViewCount());
+        return shortInfo;
+    }
+
+    private List<ArticleShortInfo> toShortInfoFromEntityList(List<ArticleEntity> entityList) {
+        List<ArticleShortInfo> shortInfoList = new LinkedList<>();
+        for (ArticleEntity entity : entityList) {
+            ArticleShortInfo info = toShortInfo(entity);
             shortInfoList.add(info);
         }
         return shortInfoList;
@@ -322,4 +349,19 @@ public class ArticleService {
         }
         return resultList;
     }
+
+    public Page<ArticleShortInfo> filterForSimpleUsers(ArticleFilterDTO filterDTO, int page, int size) {
+        PaginationUtil.check(page,size);
+        page--;
+        Language language = LanguageUtil.currentLang();
+        Page<ArticleEntity> result = customRepository.filter(filterDTO,page,size, language);
+        return new PageImpl<>(toShortInfoFromEntityList(result.getContent()), result.getPageable(), result.getTotalElements());
+    }
+
+    public Page<ArticleShortInfo> filterForModerator(ArticleFilterDTOForModerator filterDTO, int page, int size) {
+        Language language = LanguageUtil.currentLang();
+        Page<ArticleEntity> result = customRepository.filterForModerator(filterDTO,page,size, language);
+        return new PageImpl<>(toShortInfoFromEntityList(result.getContent()), result.getPageable(), result.getTotalElements());
+    }
+
 }
