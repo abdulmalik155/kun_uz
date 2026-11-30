@@ -1,7 +1,7 @@
 package kunuz.uz.api.util;
 
 import io.jsonwebtoken.JwtException;
-import kunuz.uz.api.dto.custom.CustomUserDetails;
+import kunuz.uz.api.config.CustomUserDetails;
 import kunuz.uz.api.dto.request.JwtDTO;
 import kunuz.uz.api.exceptions.InvalidJwtException;
 import kunuz.uz.api.service.JwtService;

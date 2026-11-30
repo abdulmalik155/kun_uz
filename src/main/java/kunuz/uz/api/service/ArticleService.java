@@ -1,6 +1,7 @@
 package kunuz.uz.api.service;
 
 import kunuz.uz.api.dto.request.ArticleFilterDTOForModerator;
+import kunuz.uz.api.dto.request.ArticleFilterDTOForPublisher;
 import kunuz.uz.api.dto.request.ArticleListDTO;
 import kunuz.uz.api.dto.request.ArticleRequestDTO;
 import kunuz.uz.api.dto.request.profile.ArticleFilterDTO;
@@ -366,4 +367,11 @@ public class ArticleService {
         return new PageImpl<>(toShortInfoFromEntityList(result.getContent()), result.getPageable(), result.getTotalElements());
     }
 
+    public Page<ArticleShortInfo> filterForPublisher(ArticleFilterDTOForPublisher filterDTO, int page, int size) {
+        PaginationUtil.check(page,size);
+        page--;
+        Language language = LanguageUtil.currentLang();
+        Page<ArticleEntity> result = customRepository.filterForPublisher(filterDTO,page,size, language);
+        return new PageImpl<>(toShortInfoFromEntityList(result.getContent()), result.getPageable(), result.getTotalElements());
+    }
 }

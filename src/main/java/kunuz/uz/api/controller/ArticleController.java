@@ -2,6 +2,7 @@ package kunuz.uz.api.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import kunuz.uz.api.dto.request.ArticleFilterDTOForModerator;
+import kunuz.uz.api.dto.request.ArticleFilterDTOForPublisher;
 import kunuz.uz.api.dto.request.ArticleListDTO;
 import kunuz.uz.api.dto.request.ArticleRequestDTO;
 import kunuz.uz.api.dto.request.profile.ArticleFilterDTO;
@@ -15,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -125,21 +127,10 @@ public class ArticleController {
         return ResponseEntity.ok(service.filterForModerator(filterDTO, page,size));
     }
 
-    //    16. Filter Article for Moderators
-    //       (title,region_id,category_id,crated_date_from,created_date_to
-    //        published_date_from,published_date_to,status) with Pagination (MODERATOR)
-    //       (Bu API faqat moderator uchun ishlaydi. Bu API faqat moderatorning maqolalarini return qiladi. Sear qilsa ham o'zining maqolalari orasidan search qiladi. Maqolaning statusi hohlagan bo'lishi mumkun.)
-    //       ArticleShortInfo
-    //    17. Filter Article for Moderators
-    //         (title,region_id,category_id,crated_date_from,created_date_to
-    //          published_date_from,published_date_to,moderator_id,publisher_id,status) with Pagination (PUBLISHER)
-    //          (Bu API larcha Publisher-lar tamonidan ishlatiladi. Maqolaning statu-si har qadnay bo'lishi mumkun.)
-    //          ArticleShortInfo
-    //
-    //    ArticleShortInfo
-    //         id(uuid),title,description,image(id,url),published_date
-    //    ArticleFullInfo
-    //    id(uuid),title,description,content,shared_count,
-    //        region(key,name),categoryList[{key,name},{}], sectionList[{id,name},{id,name}] published_date,view_count,like_count,
-    //        tagList[name,name]
+    @PostMapping(value = "/filter/publisher")
+    public ResponseEntity<Page<ArticleShortInfo>> filterForPublisher(@RequestBody ArticleFilterDTOForPublisher filterDTO,
+                                                                       @RequestParam(value = "page", defaultValue = "1") int page,
+                                                                       @RequestParam(value = "size", defaultValue = "10") int size){
+        return ResponseEntity.ok(service.filterForPublisher(filterDTO, page,size));
+    }
 }

@@ -1,4 +1,4 @@
-package kunuz.uz.api.dto.custom;
+package kunuz.uz.api.config;
 
 import kunuz.uz.api.entity.ProfileEntity;
 import kunuz.uz.api.enums.ProfileRole;
