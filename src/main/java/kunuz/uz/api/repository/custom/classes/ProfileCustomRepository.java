@@ -38,7 +38,7 @@ public class ProfileCustomRepository {
 
         StringBuilder queryBuilder = new StringBuilder(" where 1=1 ");
         Map<String, Object> params = new LinkedHashMap<>();
-//        params.put("adminId", adminId);
+
         if (dto.getName() != null && !dto.getName().isBlank()) {
             queryBuilder.append(" and lower(p.name) like lower(:name)");
             params.put("name", "%" + dto.getName() + "%");
