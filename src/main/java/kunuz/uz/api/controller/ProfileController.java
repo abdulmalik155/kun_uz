@@ -66,7 +66,7 @@ public class ProfileController {
 
     //ADMIN
     @PostMapping(value = "/filter")
-    public ResponseEntity<Page<ProfileInfoDTO>> filter(@RequestParam(value = "page", defaultValue = "1") int page,
+    public ResponseEntity<Page<ProfileInfoDTO>> filter(@RequestParam(value = "page", defaultValue = "2") int page,
                                                        @RequestParam(value = "size", defaultValue = "10") int size,
                                                        @RequestBody ProfileFilterDTO dto) {
         return ResponseEntity.ok(service.filter(page, size, dto));

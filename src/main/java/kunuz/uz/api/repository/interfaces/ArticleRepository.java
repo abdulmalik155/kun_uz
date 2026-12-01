@@ -180,6 +180,11 @@ public interface ArticleRepository extends CrudRepository<ArticleEntity, UUID>, 
             " LIMIT 4")
     List<ArticleShortMapper> find4MostReadExcept(UUID articleId, Language language);
 
+//    @Modifying
+//    @Transactional
+//    @Query(value = "")
+//    int increaseLikeCount(UUID articleId);
+
 
 //    @Query(value = "SELECT a " +
 //            " FROM ArticleEntity AS a " +

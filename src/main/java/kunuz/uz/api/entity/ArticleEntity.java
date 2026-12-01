@@ -109,6 +109,9 @@ public class ArticleEntity {
     @Column(name = "like_count", columnDefinition = "bigInt default 0")
     private Long likeCount = 0L;
 
+    @Column(name = "dislike_count", columnDefinition = "bigInt default 0")
+    private Long dislikeCount = 0L;
+
     @OneToMany(mappedBy = "article")
     private List<ArticleCategoryEntity> categoryList;
 

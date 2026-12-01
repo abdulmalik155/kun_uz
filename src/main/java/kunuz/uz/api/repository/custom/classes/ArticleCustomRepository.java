@@ -5,9 +5,7 @@ import jakarta.persistence.Query;
 import kunuz.uz.api.dto.request.ArticleFilterDTOForModerator;
 import kunuz.uz.api.dto.request.ArticleFilterDTOForPublisher;
 import kunuz.uz.api.dto.request.profile.ArticleFilterDTO;
-import kunuz.uz.api.entity.ArticleEntity;
 import kunuz.uz.api.enums.Language;
-import kunuz.uz.api.mapper.article.ArticleShortMapper;
 import kunuz.uz.api.util.SecurityUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -25,16 +23,16 @@ public class ArticleCustomRepository {
     @Autowired
     private EntityManager entityManager;
 
-    public Page<ArticleEntity> filter(ArticleFilterDTO filterDTO, int page, int size, Language language) {
-        StringBuilder selectBuilder = new StringBuilder("SELECT a FROM ArticleEntity AS a ");
+    public Page<Object[]> filter(ArticleFilterDTO filterDTO, int page, int size, Language language) {
+        StringBuilder selectBuilder = new StringBuilder("SELECT a.id, a.title, a.description, a.imageId, a.publishedDate, COALESCE(a.viewCount, 0) FROM ArticleEntity AS a ");
         StringBuilder countBuilder = new StringBuilder("SELECT COUNT(a) FROM ArticleEntity AS a");
-        StringBuilder queryBuilder = new StringBuilder(" WHERE a.status = 'PUBLISHED' AND a.visible = TRUE AND a.language = :language ");
+        StringBuilder queryBuilder = new StringBuilder(" WHERE a.status = 'PUBLISHED' AND a.publishedDate is not null AND a.visible = TRUE AND a.language = :language ");
         Map<String, Object> parameters = new LinkedHashMap<>();
         parameters.put("language", language);
-
+//   id(uuid),title,description,image(id,url),published_date
         if (filterDTO.getTitle() != null && !filterDTO.getTitle().isBlank()) {
-            queryBuilder.append(" AND LOWER(a.title) like LOWER(:title) ");
-            parameters.put("title", "%" + filterDTO.getTitle() + "%");
+            queryBuilder.append(" AND a.title like :title ");
+            parameters.put("title", "%" + filterDTO.getTitle().trim() + "%");
         }
         if (filterDTO.getCategoryId() != null && filterDTO.getCategoryId() > 0) {
             selectBuilder.append(" INNER JOIN a.categoryList AS c ");
@@ -49,12 +47,12 @@ public class ArticleCustomRepository {
             parameters.put("regionId", filterDTO.getRegionId());
         }
         if (filterDTO.getPublishedDateFrom() != null) {
-            queryBuilder.append(" AND CAST(a.publishedDate AS DATE) >= :publishedDateFrom ");
-            parameters.put("publishedDateFrom", filterDTO.getPublishedDateFrom());
+            queryBuilder.append(" AND a.publishedDate >= :publishedDateFrom ");
+            parameters.put("publishedDateFrom", filterDTO.getPublishedDateFrom().atStartOfDay());
         }
         if (filterDTO.getPublishedDateTo() != null) {
-            queryBuilder.append(" AND CAST(a.publishedDate AS DATE) <= :publishedDateTo ");
-            parameters.put("publishedDateTo", filterDTO.getPublishedDateTo());
+            queryBuilder.append(" AND a.publishedDate < :publishedDateTo ");
+            parameters.put("publishedDateTo", filterDTO.getPublishedDateTo().plusDays(1).atStartOfDay());
         }
 
         countBuilder.append(queryBuilder);
@@ -69,15 +67,15 @@ public class ArticleCustomRepository {
         Query countQuery = entityManager.createQuery(countBuilder.toString());
         parameters.forEach(countQuery::setParameter);
 
-        List<ArticleEntity> resultList = selectQuery.getResultList();
+        List<Object[]> resultList = selectQuery.getResultList();
         Long totalElements = (Long) countQuery.getSingleResult();
         PageRequest request = PageRequest.of(page, size);
         return new PageImpl<>(resultList, request, totalElements);
     }
 
-    public Page<ArticleEntity> filterForModerator(ArticleFilterDTOForModerator filterDTO, int page, int size, Language language) {
+    public Page<Object[]> filterForModerator(ArticleFilterDTOForModerator filterDTO, int page, int size, Language language) {
         Map<String, Object> parameters = new LinkedHashMap<>();
-        StringBuilder selectBuilder = new StringBuilder("SELECT a FROM ArticleEntity AS a ");
+        StringBuilder selectBuilder = new StringBuilder("SELECT a.id, a.title, a.description, a.imageId, a.publishedDate, COALESCE(a.viewCount, 0) FROM ArticleEntity AS a ");
         StringBuilder countBuilder = new StringBuilder("SELECT COUNT(a) FROM ArticleEntity AS a ");
         StringBuilder queryBuilder = new StringBuilder(" INNER JOIN a.moderator AS m WHERE 1 = 1 ");
         queryBuilder.append(" AND a.language = :language ");
@@ -86,7 +84,7 @@ public class ArticleCustomRepository {
         parameters.put("moderatorId", SecurityUtil.currentUserId());
 
         if (filterDTO.getTitle() != null && !filterDTO.getTitle().isBlank()) {
-            queryBuilder.append(" AND LOWER(a.title) like LOWER(:title) ");
+            queryBuilder.append(" AND a.title like :title ");
             parameters.put("title", "%" + filterDTO.getTitle() + "%");
         }
         if (filterDTO.getCategoryId() != null && filterDTO.getCategoryId() > 0) {
@@ -102,20 +100,20 @@ public class ArticleCustomRepository {
             parameters.put("regionId", filterDTO.getRegionId());
         }
         if (filterDTO.getCreatedDateFrom() != null) {
-            queryBuilder.append(" AND CAST(a.createdDate AS DATE) >= :createdDateFrom ");
-            parameters.put("createdDateFrom", filterDTO.getCreatedDateFrom());
+            queryBuilder.append(" AND a.createdDate >= :createdDateFrom ");
+            parameters.put("createdDateFrom", filterDTO.getCreatedDateFrom().atStartOfDay());
         }
         if (filterDTO.getCreatedDateTo() != null) {
-            queryBuilder.append(" AND CAST(a.createdDate AS DATE) <= :createdDateTo ");
-            parameters.put("createdDateTo", filterDTO.getCreatedDateTo());
+            queryBuilder.append(" AND a.createdDate < :createdDateTo ");
+            parameters.put("createdDateTo", filterDTO.getCreatedDateTo().plusDays(1).atStartOfDay());
         }
         if (filterDTO.getPublishedDateFrom() != null) {
-            queryBuilder.append(" AND CAST(a.publishedDate AS DATE) >= :publishedDateFrom ");
-            parameters.put("publishedDateFrom", filterDTO.getPublishedDateFrom());
+            queryBuilder.append(" AND a.publishedDate >= :publishedDateFrom ");
+            parameters.put("publishedDateFrom", filterDTO.getPublishedDateFrom().atStartOfDay());
         }
         if (filterDTO.getPublishedDateTo() != null) {
-            queryBuilder.append(" AND CAST(a.publishedDate AS DATE) <= :publishedDateTo ");
-            parameters.put("publishedDateTo", filterDTO.getPublishedDateTo());
+            queryBuilder.append(" AND a.publishedDate < :publishedDateTo ");
+            parameters.put("publishedDateTo", filterDTO.getPublishedDateTo().plusDays(1).atStartOfDay());
         }
         if (filterDTO.getStatus() != null) {
             queryBuilder.append(" AND a.status = :status ");
@@ -134,23 +132,23 @@ public class ArticleCustomRepository {
         Query countQuery = entityManager.createQuery(countBuilder.toString());
         parameters.forEach(countQuery::setParameter);
 
-        List<ArticleEntity> resultList = selectQuery.getResultList();
+        List<Object[]> resultList = selectQuery.getResultList();
         Long totalElements = (Long) countQuery.getSingleResult();
         PageRequest request = PageRequest.of(page, size);
         return new PageImpl<>(resultList, request, totalElements);
     }
 
 
-    public Page<ArticleEntity> filterForPublisher(ArticleFilterDTOForPublisher filterDTO, int page, int size, Language language) {
+    public Page<Object[]> filterForPublisher(ArticleFilterDTOForPublisher filterDTO, int page, int size, Language language) {
         Map<String, Object> parameters = new LinkedHashMap<>();
-        StringBuilder selectBuilder = new StringBuilder("SELECT a FROM ArticleEntity AS a ");
+        StringBuilder selectBuilder = new StringBuilder("SELECT a.id, a.title, a.description, a.imageId, a.publishedDate, COALESCE(a.viewCount, 0) FROM ArticleEntity AS a ");
         StringBuilder countBuilder = new StringBuilder("SELECT COUNT(a) FROM ArticleEntity AS a ");
         StringBuilder queryBuilder = new StringBuilder(" WHERE 1 = 1 ");
         queryBuilder.append(" AND a.language = :language ");
         parameters.put("language", language);
 
         if (filterDTO.getTitle() != null && !filterDTO.getTitle().isBlank()) {
-            queryBuilder.append(" AND LOWER(a.title) like LOWER(:title) ");
+            queryBuilder.append(" AND a.title like :title ");
             parameters.put("title", "%" + filterDTO.getTitle() + "%");
         }
         if (filterDTO.getCategoryId() != null && filterDTO.getCategoryId() > 0) {
@@ -166,20 +164,20 @@ public class ArticleCustomRepository {
             parameters.put("regionId", filterDTO.getRegionId());
         }
         if (filterDTO.getCreatedDateFrom() != null) {
-            queryBuilder.append(" AND CAST(a.createdDate AS DATE) >= :createdDateFrom ");
-            parameters.put("createdDateFrom", filterDTO.getCreatedDateFrom());
+            queryBuilder.append(" AND a.createdDate  >= :createdDateFrom ");
+            parameters.put("createdDateFrom", filterDTO.getCreatedDateFrom().atStartOfDay());
         }
         if (filterDTO.getCreatedDateTo() != null) {
-            queryBuilder.append(" AND CAST(a.createdDate AS DATE) <= :createdDateTo ");
-            parameters.put("createdDateTo", filterDTO.getCreatedDateTo());
+            queryBuilder.append(" AND a.createdDate  < :createdDateTo ");
+            parameters.put("createdDateTo", filterDTO.getCreatedDateTo().plusDays(1).atStartOfDay());
         }
         if (filterDTO.getPublishedDateFrom() != null) {
-            queryBuilder.append(" AND CAST(a.publishedDate AS DATE) >= :publishedDateFrom ");
-            parameters.put("publishedDateFrom", filterDTO.getPublishedDateFrom());
+            queryBuilder.append(" AND a.publishedDate  >= :publishedDateFrom ");
+            parameters.put("publishedDateFrom", filterDTO.getPublishedDateFrom().atStartOfDay());
         }
         if (filterDTO.getPublishedDateTo() != null) {
-            queryBuilder.append(" AND CAST(a.publishedDate AS DATE) <= :publishedDateTo ");
-            parameters.put("publishedDateTo", filterDTO.getPublishedDateTo());
+            queryBuilder.append(" AND a.publishedDate  < :publishedDateTo ");
+            parameters.put("publishedDateTo", filterDTO.getPublishedDateTo().plusDays(1).atStartOfDay());
         }
         if (filterDTO.getModeratorId() != null && filterDTO.getModeratorId() > 0) {
             selectBuilder.append(" INNER JOIN a.moderator AS m ");
@@ -210,7 +208,7 @@ public class ArticleCustomRepository {
         Query countQuery = entityManager.createQuery(countBuilder.toString());
         parameters.forEach(countQuery::setParameter);
 
-        List<ArticleEntity> resultList = selectQuery.getResultList();
+        List<Object[]> resultList = selectQuery.getResultList();
         Long totalElements = (Long) countQuery.getSingleResult();
         PageRequest request = PageRequest.of(page, size);
         return new PageImpl<>(resultList, request, totalElements);

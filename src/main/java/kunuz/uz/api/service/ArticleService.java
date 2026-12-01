@@ -12,6 +12,7 @@ import kunuz.uz.api.enums.Language;
 import kunuz.uz.api.enums.ProfileRole;
 import kunuz.uz.api.exceptions.AppBadException;
 import kunuz.uz.api.exceptions.ArticleNotFoundException;
+import kunuz.uz.api.exceptions.TooManyRequestException;
 import kunuz.uz.api.exceptions.UnauthorizedProfileException;
 import kunuz.uz.api.mapper.article.ArticleFullMapper;
 import kunuz.uz.api.mapper.article.ArticleShortMapper;
@@ -265,26 +266,6 @@ public class ArticleService {
         return shortInfoList;
     }
 
-    private ArticleShortInfo toShortInfo(ArticleEntity entity) {
-        ArticleShortInfo shortInfo = new ArticleShortInfo();
-        shortInfo.setId(entity.getId());
-        shortInfo.setTitle(entity.getTitle());
-        shortInfo.setDescription(entity.getDescription());
-//        shortInfo.setImage(entity.getImage().toResponseDTO());
-        shortInfo.setPublishedDate(entity.getPublishedDate());
-        shortInfo.setViewCount(entity.getViewCount());
-        return shortInfo;
-    }
-
-    private List<ArticleShortInfo> toShortInfoFromEntityList(List<ArticleEntity> entityList) {
-        List<ArticleShortInfo> shortInfoList = new LinkedList<>();
-        for (ArticleEntity entity : entityList) {
-            ArticleShortInfo info = toShortInfo(entity);
-            shortInfoList.add(info);
-        }
-        return shortInfoList;
-    }
-
     public Page<ArticleShortInfo> getLast4BySectionId(UUID articleId, Integer sectionId) {
         PageRequest request = PageRequest.of(0, 4, Sort.by("publishedDate").descending());
         Language language = LanguageUtil.currentLang();
@@ -296,7 +277,7 @@ public class ArticleService {
     public void incrementViewIfUnique(UUID articleId, String clientIp) {
         String key = "article:view:" + articleId + ":" + clientIp;
         try {
-            boolean saved = redisService.saveIfAbsent(key, LocalDateTime.now().toString(), Duration.ofMillis(1));
+            boolean saved = redisService.saveIfAbsent(key, LocalDateTime.now().toString(), Duration.ofHours(24));
             if (!saved) {
                 return;
             }
@@ -320,7 +301,7 @@ public class ArticleService {
             String sharedCountStr = redisService.get(key);
             if (sharedCountStr != null) {
                 if (Long.parseLong(sharedCountStr) == 5) {
-                    throw new AppBadException("Sharing is temporarily not allowed");
+                    throw new TooManyRequestException("Sharing is temporarily not allowed");
                 }
             }
             redisService.increment(key, Duration.ofHours(1));
@@ -355,7 +336,7 @@ public class ArticleService {
         PaginationUtil.check(page,size);
         page--;
         Language language = LanguageUtil.currentLang();
-        Page<ArticleEntity> result = customRepository.filter(filterDTO,page,size, language);
+        Page<Object[]> result = customRepository.filter(filterDTO,page,size, language);
         return new PageImpl<>(toShortInfoFromEntityList(result.getContent()), result.getPageable(), result.getTotalElements());
     }
 
@@ -363,7 +344,7 @@ public class ArticleService {
         PaginationUtil.check(page,size);
         page--;
         Language language = LanguageUtil.currentLang();
-        Page<ArticleEntity> result = customRepository.filterForModerator(filterDTO,page,size, language);
+        Page<Object[]> result = customRepository.filterForModerator(filterDTO,page,size, language);
         return new PageImpl<>(toShortInfoFromEntityList(result.getContent()), result.getPageable(), result.getTotalElements());
     }
 
@@ -371,7 +352,27 @@ public class ArticleService {
         PaginationUtil.check(page,size);
         page--;
         Language language = LanguageUtil.currentLang();
-        Page<ArticleEntity> result = customRepository.filterForPublisher(filterDTO,page,size, language);
+        Page<Object[]> result = customRepository.filterForPublisher(filterDTO,page,size, language);
         return new PageImpl<>(toShortInfoFromEntityList(result.getContent()), result.getPageable(), result.getTotalElements());
+    }
+//SELECT a.id, a.title, a.description, a.imageId, a.publishedDate, COALESCE(a.viewCount, 0)
+    private ArticleShortInfo toShortInfo(Object[] objects) {
+        ArticleShortInfo shortInfo = new ArticleShortInfo();
+        shortInfo.setId((UUID) objects [0]);
+        shortInfo.setTitle((String) objects [1]);
+        shortInfo.setDescription((String) objects [2]);
+//        shortInfo.setImage(entity.getImage().toResponseDTO());
+        shortInfo.setPublishedDate((LocalDateTime) objects [4]);
+        shortInfo.setViewCount((Long) objects [5]);
+        return shortInfo;
+    }
+
+    private List<ArticleShortInfo> toShortInfoFromEntityList(List<Object[]> entityList) {
+        List<ArticleShortInfo> shortInfoList = new LinkedList<>();
+        for (Object[] objects : entityList) {
+            ArticleShortInfo info = toShortInfo(objects);
+            shortInfoList.add(info);
+        }
+        return shortInfoList;
     }
 }

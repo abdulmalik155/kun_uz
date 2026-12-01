@@ -3,6 +3,7 @@ package kunuz.uz.api.exceptions.handler;
 import io.jsonwebtoken.JwtException;
 import kunuz.uz.api.exceptions.AppBadException;
 import kunuz.uz.api.exceptions.InvalidJwtException;
+import kunuz.uz.api.exceptions.TooManyRequestException;
 import kunuz.uz.api.exceptions.UnauthorizedProfileException;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.TypeMismatchException;
@@ -46,23 +47,28 @@ public class ExceptionHandlerClass extends ResponseEntityExceptionHandler {
 
 
     @ExceptionHandler(value = IllegalArgumentException.class)
-    public ResponseEntity<Object> handleIllegalArgumentException(IllegalArgumentException ex){
+    public ResponseEntity<Object> handleIllegalArgumentException(IllegalArgumentException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
 
     @ExceptionHandler(value = RuntimeException.class)
-    public ResponseEntity<Object> handleAnyRuntimeException(RuntimeException ex){
+    public ResponseEntity<Object> handleAnyRuntimeException(RuntimeException ex) {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(value = TooManyRequestException.class)
+    public ResponseEntity<Object> handleTooManyRequestException(TooManyRequestException ex) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(ex.getMessage());
     }
 
 
     @ExceptionHandler(InvalidJwtException.class)
-    public ResponseEntity<Object> handleInvalidJwtException(InvalidJwtException ex){
+    public ResponseEntity<Object> handleInvalidJwtException(InvalidJwtException ex) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ex.getMessage());
     }
 
     @ExceptionHandler(JwtException.class)
-    public ResponseEntity<Object> handleJwtException(JwtException ex){
+    public ResponseEntity<Object> handleJwtException(JwtException ex) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid token");
     }
 
@@ -77,13 +83,13 @@ public class ExceptionHandlerClass extends ResponseEntityExceptionHandler {
     }
 
     @ExceptionHandler(AppBadException.class)
-    public ResponseEntity<String> handleAppBadException(AppBadException e){
+    public ResponseEntity<String> handleAppBadException(AppBadException e) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
     }
 
 
     @ExceptionHandler(value = UnauthorizedProfileException.class)
-    public ResponseEntity<Object> handleAnyUnauthorizedProfileException(UnauthorizedProfileException ex){
+    public ResponseEntity<Object> handleAnyUnauthorizedProfileException(UnauthorizedProfileException ex) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ex.getMessage());
     }
 
@@ -99,17 +105,17 @@ public class ExceptionHandlerClass extends ResponseEntityExceptionHandler {
         Class<?> requiredType = ex.getRequiredType();
         String parameter = "param";
 
-        if(ex instanceof MethodArgumentTypeMismatchException){
+        if (ex instanceof MethodArgumentTypeMismatchException) {
             parameter = ((MethodArgumentTypeMismatchException) ex).getName();
         }
 
-        if(requiredType != null && requiredType.equals(UUID.class)){
+        if (requiredType != null && requiredType.equals(UUID.class)) {
             body.put("error", String.format("Invalid UUID parameter was passed %s", parameter));
-        }else {
+        } else {
             body.put("error", String.format("Invalid value formate was given for parameter %s", parameter));
         }
 
-        return new ResponseEntity<>(body,headers,status);
+        return new ResponseEntity<>(body, headers, status);
     }
 
     @Override
@@ -149,7 +155,7 @@ public class ExceptionHandlerClass extends ResponseEntityExceptionHandler {
         body.put("timestamp", new Date());
         body.put("status", HttpStatus.CONFLICT.value());
 
-        body.put("error",  "The request might be violating a database integrity rule");
+        body.put("error", "The request might be violating a database integrity rule");
         return new ResponseEntity<>(body, HttpStatus.CONFLICT);
     }
 

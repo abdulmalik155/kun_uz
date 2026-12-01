@@ -72,7 +72,7 @@ public class ArticleController {
 
     @GetMapping(value = "/by-region")
     public ResponseEntity<Page<ArticleFullInfo>> findLastNByRegionId(@RequestHeader(value = "region-id") Integer regionId,
-                                                               @RequestParam(value = "limit", defaultValue = "10") int size) {
+                                                                     @RequestParam(value = "limit", defaultValue = "10") int size) {
         return ResponseEntity.ok(service.findLastNByRegionId(size, regionId));
     }
 
@@ -95,14 +95,14 @@ public class ArticleController {
     }
 
     @PostMapping(value = "/{id}/view")
-    public ResponseEntity<?> increaseArticleView(@PathVariable("id") UUID articleId, HttpServletRequest request){
+    public ResponseEntity<?> increaseArticleView(@PathVariable("id") UUID articleId, HttpServletRequest request) {
         String clientIp = HttpRequestUtil.getClientIp(request);
         service.incrementViewIfUnique(articleId, clientIp);
         return ResponseEntity.ok().build();
     }
 
     @PostMapping(value = "/{id}/share")
-    public ResponseEntity<?> increaseArticleShareCount(@PathVariable("id") UUID articleId, HttpServletRequest request){
+    public ResponseEntity<?> increaseArticleShareCount(@PathVariable("id") UUID articleId, HttpServletRequest request) {
         String clientIp = HttpRequestUtil.getClientIp(request);
         service.incrementShareCount(articleId, clientIp);
         return ResponseEntity.ok().build();
@@ -116,21 +116,25 @@ public class ArticleController {
     @PostMapping(value = "/public/filter")
     public ResponseEntity<Page<ArticleShortInfo>> filterForSimpleUsers(@RequestBody ArticleFilterDTO filterDTO,
                                                                        @RequestParam(value = "page", defaultValue = "1") int page,
-                                                                       @RequestParam(value = "size", defaultValue = "10") int size){
-        return ResponseEntity.ok(service.filterForSimpleUsers(filterDTO, page,size));
+                                                                       @RequestParam(value = "size", defaultValue = "10") int size) {
+        Page<ArticleShortInfo> shortInfoPage = service.filterForSimpleUsers(filterDTO, page, size);
+        if (shortInfoPage.getContent().isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(shortInfoPage);
     }
 
     @PostMapping(value = "/filter/moderator")
     public ResponseEntity<Page<ArticleShortInfo>> filterForModerator(@RequestBody ArticleFilterDTOForModerator filterDTO,
-                                                                       @RequestParam(value = "page", defaultValue = "1") int page,
-                                                                       @RequestParam(value = "size", defaultValue = "10") int size){
-        return ResponseEntity.ok(service.filterForModerator(filterDTO, page,size));
+                                                                     @RequestParam(value = "page", defaultValue = "1") int page,
+                                                                     @RequestParam(value = "size", defaultValue = "10") int size) {
+        return ResponseEntity.ok(service.filterForModerator(filterDTO, page, size));
     }
 
     @PostMapping(value = "/filter/publisher")
     public ResponseEntity<Page<ArticleShortInfo>> filterForPublisher(@RequestBody ArticleFilterDTOForPublisher filterDTO,
-                                                                       @RequestParam(value = "page", defaultValue = "1") int page,
-                                                                       @RequestParam(value = "size", defaultValue = "10") int size){
-        return ResponseEntity.ok(service.filterForPublisher(filterDTO, page,size));
+                                                                     @RequestParam(value = "page", defaultValue = "1") int page,
+                                                                     @RequestParam(value = "size", defaultValue = "10") int size) {
+        return ResponseEntity.ok(service.filterForPublisher(filterDTO, page, size));
     }
 }

@@ -1,6 +1,5 @@
 package kunuz.uz.api.dto.response;
 
-import kunuz.uz.api.entity.AttachEntity;
 import lombok.Getter;
 import lombok.Setter;
 

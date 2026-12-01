@@ -20,13 +20,25 @@ public class ProfileCustomRepository {
     @Autowired
     private EntityManager entityManager;
 
-    public Page<ProfileEntity> filter(Long adminId, int page, int size, ProfileFilterDTO dto) {
-        StringBuilder selectQueryBuilder = new StringBuilder("select p from ProfileEntity p inner join fetch p.roleList ");
-        StringBuilder countQueryBuilder = new StringBuilder("select count(p) from ProfileEntity p inner join p.roleList ");
+    public Page<Object[]> filter(int page, int size, ProfileFilterDTO dto) {
+        StringBuilder selectQueryBuilder = new StringBuilder("""
+                select p.id,
+                p.name,
+                p.surname,
+                p.username,
+                coalesce((select array_agg(pr.role) within group (order by pr.role asc)
+                          from ProfileRoleEntity as pr
+                          where p.id = pr.profileId), array()),
+                p.createdDate,
+                p.status,
+                p.photoId
+                from ProfileEntity p
+                """);
+        StringBuilder countQueryBuilder = new StringBuilder("select count(p) from ProfileEntity p ");
 
-        StringBuilder queryBuilder = new StringBuilder(" where p.visible = true and p.adminId = :adminId ");
+        StringBuilder queryBuilder = new StringBuilder(" where 1=1 ");
         Map<String, Object> params = new LinkedHashMap<>();
-        params.put("adminId", adminId);
+//        params.put("adminId", adminId);
         if (dto.getName() != null && !dto.getName().isBlank()) {
             queryBuilder.append(" and lower(p.name) like lower(:name)");
             params.put("name", "%" + dto.getName() + "%");
@@ -36,20 +48,20 @@ public class ProfileCustomRepository {
             params.put("surname", "%" + dto.getSurname() + "%");
         }
         if (dto.getUsername() != null && !dto.getUsername().isBlank()) {
-            queryBuilder.append(" and p.phone like :phone");
-            params.put("phone", "%" + dto.getUsername() + "%");
+            queryBuilder.append(" and p.username like :username");
+            params.put("username", "%" + dto.getUsername() + "%");
         }
         if (dto.getRole() != null) {
-            queryBuilder.append(" and p.role = :role");
+            queryBuilder.append(" and exists (select 1 from ProfileRoleEntity as pr where pr.profileId = p.id and pr.role = :role)");
             params.put("role", dto.getRole());
         }
         if (dto.getCreatedDateFrom() != null) {
-            queryBuilder.append(" and cast(p.createdDate as date) >= :createdDateFrom");
-            params.put("createdDateFrom", dto.getCreatedDateFrom());
+            queryBuilder.append(" and p.createdDate >= :createdDateFrom");
+            params.put("createdDateFrom", dto.getCreatedDateFrom().atStartOfDay());
         }
         if (dto.getCreatedDateTo() != null) {
-            queryBuilder.append(" and cast(p.createdDate as date) < :createdDateTo");
-            params.put("createdDateTo", dto.getCreatedDateTo());
+            queryBuilder.append(" and p.createdDate < :createdDateTo");
+            params.put("createdDateTo", dto.getCreatedDateTo().plusDays(1).atStartOfDay());
         }
 
         countQueryBuilder.append(queryBuilder);
@@ -64,7 +76,7 @@ public class ProfileCustomRepository {
         Query countQuery = entityManager.createQuery(countQueryBuilder.toString());
         params.forEach(countQuery::setParameter);
 
-        List<ProfileEntity> list = selectQuery.getResultList();
+        List<Object[]> list = selectQuery.getResultList();
         Long totalElements = (Long) countQuery.getSingleResult();
         PageRequest request = PageRequest.of(page, size);
         return new PageImpl<>(list, request, totalElements);

@@ -28,9 +28,12 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 
 @Service
 public class ProfileService {
@@ -100,7 +103,7 @@ public class ProfileService {
         return responseDTO;
     }
 
-    public ProfileResponseDTO updateDetail( ProfileUpdateDetailDTO dto) {
+    public ProfileResponseDTO updateDetail(ProfileUpdateDetailDTO dto) {
         ProfileEntity entityToUpdate = getOrThrow(SecurityUtil.currentUserId());
         entityToUpdate.setName(dto.getName());
         entityToUpdate.setSurname(dto.getSurname());
@@ -131,24 +134,24 @@ public class ProfileService {
     public Page<ProfileInfoDTO> filter(int page, int size, ProfileFilterDTO dto) {
         PaginationUtil.check(page, size);
         page--;
-        Page<ProfileEntity> entities = customRepository.filter(SecurityUtil.currentUserId(), page, size, dto);
+        Page<Object[]> entities = customRepository.filter(page, size, dto);
         return new PageImpl<>(toInfoList(entities.getContent()), entities.getPageable(), entities.getTotalElements());
     }
 
-    private List<ProfileInfoDTO> toInfoList(Iterable<ProfileEntity> iterable) {
+    private List<ProfileInfoDTO> toInfoList(List<Object[]> iterable) {
         List<ProfileInfoDTO> list = new LinkedList<>();
-        for (ProfileEntity entity : iterable) {
+        for (Object[] object : iterable) {
             ProfileInfoDTO dto = new ProfileInfoDTO();
-            dto.setId(entity.getId());
-            dto.setName(entity.getName());
-            dto.setSurname(entity.getSurname());
-            dto.setUsername(entity.getUsername());
-            dto.setRoleList(entity.getRoleList()
-                    .stream()
-                    .map(ProfileRoleEntity::getRole).toList());
-            dto.setCreatedDate(entity.getCreatedDate());
-            dto.setStatus(entity.getStatus());
-            dto.setPhotoId(entity.getPhotoId());
+            dto.setId((Long) object[0]);
+            dto.setName((String) object[1]);
+            dto.setSurname((String) object[2]);
+            dto.setUsername((String) object[3]);
+            dto.setRoleList(Arrays.stream(((Object[]) object[4])).map(role -> (ProfileRole) role).toList());
+            dto.setCreatedDate((LocalDateTime) object[5]);
+            dto.setStatus((ProfileStatus) object[6]);
+            if (object[7] != null) {
+                dto.setPhotoId((Long) object[7]);
+            }
             list.add(dto);
         }
         return list;
