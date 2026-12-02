@@ -40,4 +40,7 @@ public class ArticleLikeEntity {
     @CreationTimestamp
     @Column(name = "created_date", nullable = false, updatable = false)
     private LocalDateTime createdDate;
+
+    @Column(name = "visible", columnDefinition = "boolean default true")
+    private Boolean visible = Boolean.TRUE;
 }

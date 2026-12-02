@@ -35,7 +35,7 @@ public class ArticleEntity {
     @Enumerated(value = EnumType.STRING)
     private Language language = Language.UZ;
 
-    @Column(name = "shared_count")
+    @Column(name = "shared_count" , columnDefinition = "bigInt default 0 check(shared_count >= 0)", nullable = false)
     private Long sharedCount = 0L;
 
     @Column(name = "image_id")
@@ -70,8 +70,8 @@ public class ArticleEntity {
     @Enumerated(EnumType.STRING)
     private ArticleStatus status = ArticleStatus.NOT_PUBLISHED;
 
-    @Column(name = "read_time")
-    private Integer readTime = 5;
+    @Column(name = "read_time", columnDefinition = "bigInt default 0 check(read_time >= 0)", nullable = false)
+    private Integer readTime = 0;
 
     @CreationTimestamp
     @Column(name = "created_date", nullable = false)
@@ -103,13 +103,13 @@ public class ArticleEntity {
     @Column(name = "visible", columnDefinition = "boolean default true", nullable = false)
     private Boolean visible = true;
 
-    @Column(name = "view_count", columnDefinition = "bigInt default 0")
+    @Column(name = "view_count", columnDefinition = "bigInt default 0 check(view_count >= 0)", nullable = false)
     private Long viewCount = 0L;
 
-    @Column(name = "like_count", columnDefinition = "bigInt default 0")
+    @Column(name = "like_count", columnDefinition = "bigInt default 0 check(like_count >= 0)", nullable = false)
     private Long likeCount = 0L;
 
-    @Column(name = "dislike_count", columnDefinition = "bigInt default 0")
+    @Column(name = "dislike_count", columnDefinition = "bigInt default 0 check(dislike_count >= 0)", nullable = false)
     private Long dislikeCount = 0L;
 
     @OneToMany(mappedBy = "article")

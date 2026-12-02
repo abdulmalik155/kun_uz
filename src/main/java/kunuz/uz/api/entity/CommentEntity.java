@@ -14,9 +14,6 @@ import java.util.UUID;
 @Setter
 public class CommentEntity {
 
-    //11. Comment
-    //    id,created_date,update_date,profile_id,content,article_id,reply_id,visible.
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;

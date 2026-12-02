@@ -2,7 +2,6 @@ package kunuz.uz.api.repository.interfaces;
 
 import jakarta.transaction.Transactional;
 import kunuz.uz.api.entity.ArticleLikeEntity;
-import kunuz.uz.api.enums.EmotionEnum;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
@@ -12,9 +11,9 @@ import org.springframework.stereotype.Repository;
 import java.util.UUID;
 
 @Repository
-public interface ArticleLikeRepository extends CrudRepository<ArticleLikeEntity, UUID> {
+public interface ArticleLikeRepository extends CrudRepository<ArticleLikeEntity, Integer> {
 
-    @Modifying
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Transactional
     @Query(value = "call like_transaction(:currentUserId, :currentArticleId, :emotion)", nativeQuery = true)
     void likeTransaction(@Param("currentUserId") Long currentUserId,
