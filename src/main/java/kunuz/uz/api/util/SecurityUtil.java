@@ -22,13 +22,15 @@ public class SecurityUtil {
 
     public static CustomUserDetails currentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        System.out.println(authentication.getPrincipal());
-        CustomUserDetails user = (CustomUserDetails) authentication.getPrincipal();
-        return user;
+        if(authentication != null && authentication.getPrincipal() instanceof CustomUserDetails user){
+            return user;
+        }
+        return null;
     }
 
     public static Long currentUserId() {
-        return currentUser().getId();
+        CustomUserDetails user = currentUser();
+        return user != null ? user.getId() : null;
     }
 
     public static Long profileId(String token) {

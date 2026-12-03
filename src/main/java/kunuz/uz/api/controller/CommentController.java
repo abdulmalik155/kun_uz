@@ -1,9 +1,15 @@
 package kunuz.uz.api.controller;
 
+import jakarta.validation.Valid;
+import kunuz.uz.api.dto.request.CommentRequestDTO;
+import kunuz.uz.api.dto.response.CommentResponseDTO;
 import kunuz.uz.api.service.CommentService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping(value = "/api/v1/comment")
@@ -30,5 +36,18 @@ public class CommentController {
     //            {id,created_date,update_date,profile(id,name,image(id,url)),content,article_id, likeCount, DislikeCount}
     //          ]
 
+    @PostMapping("")
+    public ResponseEntity<?> create(@Valid @RequestBody CommentRequestDTO dto){
+        service.create(dto);
+        return ResponseEntity.ok().build();
+    }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<?> getCommentListByArticleId(@PathVariable("id")UUID articleId){
+        List<CommentResponseDTO> resultList = service.getCommentListByArticleId(articleId);
+        if(resultList.isEmpty()){
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(resultList);
+    }
 }

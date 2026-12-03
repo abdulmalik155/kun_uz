@@ -22,6 +22,7 @@ import kunuz.uz.api.util.ArticleUtil;
 import kunuz.uz.api.util.LanguageUtil;
 import kunuz.uz.api.util.PaginationUtil;
 import kunuz.uz.api.util.SecurityUtil;
+import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -33,10 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 public class ArticleService {
@@ -176,64 +174,53 @@ public class ArticleService {
     public Page<ArticleFullInfo> findLastNByRegionId(int size, Integer regionId) {
         PageRequest request = PageRequest.of(0, size, Sort.by("publishedDate").descending());
         Language language = LanguageUtil.currentLang();
-        Page<ArticleFullMapper> fullInfoPage = repository.findLastNByRegionId(regionId, language, request);
-        List<UUID> articleIdList = new LinkedList<>();
-        for (ArticleFullMapper articleFullMapper : fullInfoPage.getContent()) {
-            articleIdList.add(articleFullMapper.getId());
-        }
-        Map<UUID, RegionShortDTO> regionShortDTOMap = regionService.getAllByArticleIdList(articleIdList, language);
-        Map<UUID, List<CategoryShortDTO>> categoryShortDTOMap = categoryService.findAllByArticleIdListAndLang(articleIdList, language);
-        Map<UUID, List<SectionShortDTO>> sectionShortDTOMap = sectionService.findAllByArticleIdListAndLang(articleIdList, language);
-        Map<UUID, List<TagShortDTO>> tagShortDTOMap = tagService.getAllDTOByArticleIdList(articleIdList);
+        Page<ArticleFullMapper> fullInfoPage = repository.findLastNByRegionIdNative(regionId, language.name(), request);
         List<ArticleFullInfo> result = toFullInfoList(fullInfoPage.getContent());
-        for (ArticleFullInfo info : result) {
-            UUID articleId = info.getId();
-            info.setRegion(regionShortDTOMap.get(articleId));
-            info.setCategoryList(categoryShortDTOMap.get(articleId));
-            info.setSectionList(sectionShortDTOMap.get(articleId));
-            info.setTagList(tagShortDTOMap.get(articleId));
-        }
         return new PageImpl<>(result, fullInfoPage.getPageable(), fullInfoPage.getTotalElements());
     }
 
     public List<ArticleFullInfo> toFullInfoList(List<ArticleFullMapper> fullMapperList) {
         List<ArticleFullInfo> result = new LinkedList<>();
         for (ArticleFullMapper articleFullMapper : fullMapperList) {
-            ArticleFullInfo info = new ArticleFullInfo();
-            info.setId(articleFullMapper.getId());
-            info.setTitle(articleFullMapper.getTitle());
-            info.setDescription(articleFullMapper.getDescription());
-            info.setContent(articleFullMapper.getContent());
-            info.setSharedCount(articleFullMapper.getSharedCount());
-            info.setViewCount(articleFullMapper.getViewCount());
-            info.setPublishedDate(articleFullMapper.getPublishedDate());
-            info.setLikeCount(articleFullMapper.getLikeCount());
+            ArticleFullInfo info = toFullInfo(articleFullMapper);
             result.add(info);
         }
         return result;
     }
 
+    private static @NonNull ArticleFullInfo toFullInfo(ArticleFullMapper articleFullMapper) {
+        ArticleFullInfo info = new ArticleFullInfo();
+        info.setId(articleFullMapper.getId());
+        info.setTitle(articleFullMapper.getTitle());
+        info.setDescription(articleFullMapper.getDescription());
+        info.setContent(articleFullMapper.getContent());
+        info.setSharedCount(articleFullMapper.getSharedCount());
+        info.setRegion(new RegionShortDTO(
+                articleFullMapper.getRegionId(),
+                articleFullMapper.getRegionKey(),
+                articleFullMapper.getRegionName()));
+        info.setCategoryJson(articleFullMapper.getCategoryJson());
+        info.setSectionJson(articleFullMapper.getSectionJson());
+        info.setTagJson(articleFullMapper.getTagJson());
+        info.setModerator(new ProfileShortDTO(
+                articleFullMapper.getModeratorId(),
+                articleFullMapper.getModeratorName(),
+                articleFullMapper.getModeratorSurname(),
+                articleFullMapper.getModeratorPhotoId()));
+        info.setViewCount(articleFullMapper.getViewCount());
+        info.setLikeCount(articleFullMapper.getLikeCount());
+        info.setPublishedDate(articleFullMapper.getPublishedDate());
+        return info;
+    }
+
     public ArticleFullInfo getByIdAndLang(UUID articleId) {
         Language language = LanguageUtil.currentLang();
-        ArticleEntity existing = getOrThrow(articleId);
-        if (!existing.getLanguage().equals(language)) {
-            throw new AppBadException("Given article is not in chosen language");
+        Optional<ArticleFullMapper> optional = repository.findByIdAndLang(articleId, language.name());
+        if (optional.isEmpty()) {
+            throw new ArticleNotFoundException("Given article with given language was not found");
         }
-        UUID entityId = existing.getId();
-        ArticleFullInfo info = new ArticleFullInfo();
-        info.setId(entityId);
-        info.setTitle(existing.getTitle());
-        info.setDescription(existing.getDescription());
-        info.setContent(existing.getContent());
-        info.setSharedCount(existing.getSharedCount());
-        info.setRegion(regionService.getByArticleId(entityId, language));
-        info.setCategoryList(categoryService.findAllByArticleIdAndLang(entityId, language));
-        info.setSectionList(sectionService.findAllByArticleIdAndLang(entityId, language));
-        info.setViewCount(existing.getViewCount());
-        info.setLikeCount(existing.getLikeCount());
-        info.setPublishedDate(existing.getPublishedDate());
-        info.setTagList(tagService.getAllDTOByArticleId(entityId));
-        info.setModerator(profileService.getByIdShort(existing.getModeratorId(), ProfileRole.ROLE_MODERATOR));
+        ArticleFullMapper mapper = optional.get();
+        ArticleFullInfo info = toFullInfo(mapper);
         return info;
     }
 
@@ -251,7 +238,7 @@ public class ArticleService {
         shortInfo.setId(mapper.getId());
         shortInfo.setTitle(mapper.getTitle());
         shortInfo.setDescription(mapper.getDescription());
-//        shortInfo.setImage(mapper.getImage().toResponseDTO());
+        shortInfo.setImage(new AttachResponseDTO(mapper.getImageId(), mapper.getImagePath()));
         shortInfo.setPublishedDate(mapper.getPublishedDate());
         shortInfo.setViewCount(mapper.getViewCount());
         return shortInfo;
@@ -321,49 +308,45 @@ public class ArticleService {
         List<ArticleShortMapper> shortMapperList = repository.find4MostReadExcept(articleId, language);
         List<ArticleShortInfo> resultList = new LinkedList<>();
         for (ArticleShortMapper mapper : shortMapperList) {
-            ArticleShortInfo shortInfo = new ArticleShortInfo();
-            shortInfo.setId(mapper.getId());
-            shortInfo.setTitle(mapper.getTitle());
-            shortInfo.setDescription(mapper.getDescription());
-            shortInfo.setPublishedDate(mapper.getPublishedDate());
-            shortInfo.setViewCount(mapper.getViewCount());
+            ArticleShortInfo shortInfo = toShortInfo(mapper);
             resultList.add(shortInfo);
         }
         return resultList;
     }
 
     public Page<ArticleShortInfo> filterForSimpleUsers(ArticleFilterDTO filterDTO, int page, int size) {
-        PaginationUtil.check(page,size);
+        PaginationUtil.check(page, size);
         page--;
         Language language = LanguageUtil.currentLang();
-        Page<Object[]> result = customRepository.filter(filterDTO,page,size, language);
+        Page<Object[]> result = customRepository.filter(filterDTO, page, size, language);
         return new PageImpl<>(toShortInfoFromEntityList(result.getContent()), result.getPageable(), result.getTotalElements());
     }
 
     public Page<ArticleShortInfo> filterForModerator(ArticleFilterDTOForModerator filterDTO, int page, int size) {
-        PaginationUtil.check(page,size);
+        PaginationUtil.check(page, size);
         page--;
         Language language = LanguageUtil.currentLang();
-        Page<Object[]> result = customRepository.filterForModerator(filterDTO,page,size, language);
+        Long moderatorId = SecurityUtil.currentUserId();
+        Page<Object[]> result = customRepository.filterForModerator(filterDTO, page, size, language, moderatorId);
         return new PageImpl<>(toShortInfoFromEntityList(result.getContent()), result.getPageable(), result.getTotalElements());
     }
 
     public Page<ArticleShortInfo> filterForPublisher(ArticleFilterDTOForPublisher filterDTO, int page, int size) {
-        PaginationUtil.check(page,size);
+        PaginationUtil.check(page, size);
         page--;
         Language language = LanguageUtil.currentLang();
-        Page<Object[]> result = customRepository.filterForPublisher(filterDTO,page,size, language);
+        Page<Object[]> result = customRepository.filterForPublisher(filterDTO, page, size, language);
         return new PageImpl<>(toShortInfoFromEntityList(result.getContent()), result.getPageable(), result.getTotalElements());
     }
-//SELECT a.id, a.title, a.description, a.imageId, a.publishedDate, COALESCE(a.viewCount, 0)
+
     private ArticleShortInfo toShortInfo(Object[] objects) {
         ArticleShortInfo shortInfo = new ArticleShortInfo();
-        shortInfo.setId((UUID) objects [0]);
-        shortInfo.setTitle((String) objects [1]);
-        shortInfo.setDescription((String) objects [2]);
-//        shortInfo.setImage(entity.getImage().toResponseDTO());
-        shortInfo.setPublishedDate((LocalDateTime) objects [4]);
-        shortInfo.setViewCount((Long) objects [5]);
+        shortInfo.setId((UUID) objects[0]);
+        shortInfo.setTitle((String) objects[1]);
+        shortInfo.setDescription((String) objects[2]);
+        shortInfo.setImage(new AttachResponseDTO((String) objects[3], (String) objects[4]));
+        shortInfo.setPublishedDate((LocalDateTime) objects[5]);
+        shortInfo.setViewCount((Long) objects[6]);
         return shortInfo;
     }
 

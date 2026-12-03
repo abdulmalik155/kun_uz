@@ -26,7 +26,11 @@ public class ArticleFullInfo {
 
     private List<CategoryShortDTO> categoryList;
 
+    private String categoryJson;
+
     private List<SectionShortDTO> sectionList;
+
+    private String sectionJson;
 
     private LocalDateTime publishedDate;
 
@@ -35,6 +39,8 @@ public class ArticleFullInfo {
     private Long likeCount;
 
     private List<TagShortDTO> tagList;
+
+    private String tagJson;
 
     private ProfileShortDTO moderator;
 }

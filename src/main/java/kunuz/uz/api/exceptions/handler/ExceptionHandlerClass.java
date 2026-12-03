@@ -1,10 +1,7 @@
 package kunuz.uz.api.exceptions.handler;
 
 import io.jsonwebtoken.JwtException;
-import kunuz.uz.api.exceptions.AppBadException;
-import kunuz.uz.api.exceptions.InvalidJwtException;
-import kunuz.uz.api.exceptions.TooManyRequestException;
-import kunuz.uz.api.exceptions.UnauthorizedProfileException;
+import kunuz.uz.api.exceptions.*;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.TypeMismatchException;
 import org.springframework.dao.DataAccessException;
@@ -53,8 +50,23 @@ public class ExceptionHandlerClass extends ResponseEntityExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
 
+    @ExceptionHandler(value = EmptyFileException.class)
+    public ResponseEntity<Object> handleEmptyFileException(EmptyFileException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(value = AttachFileNotFoundException.class)
+    public ResponseEntity<Object> handleAttachFileNotFoundException(AttachFileNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+    }
+
     @ExceptionHandler(value = RuntimeException.class)
     public ResponseEntity<Object> handleAnyRuntimeException(RuntimeException ex) {
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(value = Exception.class)
+    public ResponseEntity<Object> handleAnyException(Exception ex) {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ex.getMessage());
     }
 
@@ -93,6 +105,11 @@ public class ExceptionHandlerClass extends ResponseEntityExceptionHandler {
     @ExceptionHandler(value = UnauthorizedProfileException.class)
     public ResponseEntity<Object> handleAnyUnauthorizedProfileException(UnauthorizedProfileException ex) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(value = ArticleNotFoundException.class)
+    public ResponseEntity<Object> handleArticleNotFoundException(ArticleNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
 
     @Override
@@ -186,7 +203,7 @@ public class ExceptionHandlerClass extends ResponseEntityExceptionHandler {
     }
 
     @ExceptionHandler(DataAccessException.class)
-    public ResponseEntity<Object> handleDataIntegrityViolationException(DataAccessException ex) {
+    public ResponseEntity<Object> handleDataAccessException(DataAccessException ex) {
         Throwable rootCause = ex.getMostSpecificCause();
 
         if(rootCause instanceof SQLException slqEx){
@@ -214,5 +231,7 @@ public class ExceptionHandlerClass extends ResponseEntityExceptionHandler {
                 .body(Map.of("timestamp", new Date(),"status", HttpStatus.INTERNAL_SERVER_ERROR,"error", "Unexpected error occurred"));
 
     }
+
+
 
 }

@@ -41,13 +41,16 @@ public class CommentEntity {
     @Column(name = "reply_id")
     private Long replyId;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reply_id", insertable = false, updatable = false, nullable = false)
+    private CommentEntity replyTo;
+
     @Column(name = "visible", columnDefinition = "boolean default true", nullable = false)
     private Boolean visible = true;
 
     @CreationTimestamp
     @Column(name = "created_date", nullable = false)
     private LocalDateTime createdDate;
-
 
 
 }

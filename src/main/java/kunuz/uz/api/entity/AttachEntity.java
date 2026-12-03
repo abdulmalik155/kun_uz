@@ -14,7 +14,6 @@ import java.time.LocalDateTime;
 @Setter
 public class AttachEntity {
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
     private String id;
 
     @Column(name = "original_name", nullable = false, columnDefinition = "text")
@@ -24,19 +23,27 @@ public class AttachEntity {
     private String path;
 
     @Column(name = "size", nullable = false)
-    private Integer size;
+    private Long size;
 
     @Column(name = "extension", nullable = false)
     private String extension;
+
+    @Column(name = "creator_id")
+    private Long creatorId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "creator_id", insertable = false, updatable = false, nullable = false)
+    private ProfileEntity creator;
+
 
     @CreationTimestamp
     @Column(name = "created_date")
     private LocalDateTime createdDate;
 
+
+
     public AttachResponseDTO toResponseDTO(){
-        AttachResponseDTO dto = new AttachResponseDTO();
-        dto.setId(this.getId());
-        dto.setPath(this.getPath());
+        AttachResponseDTO dto = new AttachResponseDTO(this.id, this.path);
         return dto;
     }
 }

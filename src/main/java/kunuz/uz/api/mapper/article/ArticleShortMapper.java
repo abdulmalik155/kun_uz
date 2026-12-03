@@ -14,6 +14,8 @@ public interface ArticleShortMapper {
 
     String getImageId();
 
+    String getImagePath();
+
     LocalDateTime getPublishedDate();
 
     Long getViewCount();

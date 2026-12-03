@@ -1,14 +1,9 @@
 package kunuz.uz.api.dto.response;
 
-import lombok.Getter;
-import lombok.Setter;
+public record RegionShortDTO(
 
-@Getter
-@Setter
-public class RegionShortDTO {
-
-    private Integer id;
-    private String key;
-    private String name;
+        Integer id,
+        String key,
+        String name) {
 
 }

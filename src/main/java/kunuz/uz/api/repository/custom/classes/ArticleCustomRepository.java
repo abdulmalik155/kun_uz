@@ -24,9 +24,15 @@ public class ArticleCustomRepository {
     private EntityManager entityManager;
 
     public Page<Object[]> filter(ArticleFilterDTO filterDTO, int page, int size, Language language) {
-        StringBuilder selectBuilder = new StringBuilder("SELECT a.id, a.title, a.description, a.imageId, a.publishedDate, COALESCE(a.viewCount, 0) FROM ArticleEntity AS a ");
-        StringBuilder countBuilder = new StringBuilder("SELECT COUNT(a) FROM ArticleEntity AS a");
-        StringBuilder queryBuilder = new StringBuilder(" WHERE a.status = 'PUBLISHED' AND a.publishedDate is not null AND a.visible = TRUE AND a.language = :language ");
+        StringBuilder selectBuilder = new StringBuilder("SELECT a.id, a.title, a.description, att.id, att.path, a.publishedDate, COALESCE(a.viewCount, 0) FROM ArticleEntity AS a ");
+        StringBuilder countBuilder = new StringBuilder("SELECT COUNT(a) FROM ArticleEntity AS a ");
+        StringBuilder queryBuilder =
+                new StringBuilder(
+                        " LEFT JOIN AttachEntity AS att ON att.id = a.imageId " +
+                "  WHERE a.status = 'PUBLISHED' " +
+                                " AND a.publishedDate is not null " +
+                                " AND a.visible = TRUE " +
+                                " AND a.language = :language ");
         Map<String, Object> parameters = new LinkedHashMap<>();
         parameters.put("language", language);
 //   id(uuid),title,description,image(id,url),published_date
@@ -35,9 +41,9 @@ public class ArticleCustomRepository {
             parameters.put("title", "%" + filterDTO.getTitle().trim() + "%");
         }
         if (filterDTO.getCategoryId() != null && filterDTO.getCategoryId() > 0) {
-            selectBuilder.append(" INNER JOIN a.categoryList AS c ");
-            countBuilder.append(" INNER JOIN a.categoryList AS c ");
-            queryBuilder.append(" AND c.categoryId = :categoryId ");
+            selectBuilder.append(" INNER JOIN ArticleCategoryEntity AS a_c ON a.id = a_c.articleId ");
+            countBuilder.append(" INNER JOIN ArticleCategoryEntity AS a_c ON a.id = a_c.articleId ");
+            queryBuilder.append(" AND a_c.categoryId = :categoryId ");
             parameters.put("categoryId", filterDTO.getCategoryId());
         }
         if (filterDTO.getRegionId() != null && filterDTO.getRegionId() > 0) {
@@ -73,24 +79,26 @@ public class ArticleCustomRepository {
         return new PageImpl<>(resultList, request, totalElements);
     }
 
-    public Page<Object[]> filterForModerator(ArticleFilterDTOForModerator filterDTO, int page, int size, Language language) {
+    public Page<Object[]> filterForModerator(ArticleFilterDTOForModerator filterDTO, int page, int size, Language language, Long moderatorId) {
         Map<String, Object> parameters = new LinkedHashMap<>();
-        StringBuilder selectBuilder = new StringBuilder("SELECT a.id, a.title, a.description, a.imageId, a.publishedDate, COALESCE(a.viewCount, 0) FROM ArticleEntity AS a ");
+        StringBuilder selectBuilder = new StringBuilder("SELECT a.id, a.title, a.description, att.id, att.path, a.publishedDate, COALESCE(a.viewCount, 0) FROM ArticleEntity AS a ");
         StringBuilder countBuilder = new StringBuilder("SELECT COUNT(a) FROM ArticleEntity AS a ");
-        StringBuilder queryBuilder = new StringBuilder(" INNER JOIN a.moderator AS m WHERE 1 = 1 ");
-        queryBuilder.append(" AND a.language = :language ");
+        StringBuilder queryBuilder =
+                new StringBuilder(
+                        " LEFT JOIN AttachEntity AS att ON att.id = a.imageId " +
+                                " INNER JOIN a.moderator AS m " +
+                                " WHERE 1 = 1 AND a.language = :language AND m.id = :moderatorId ");
         parameters.put("language", language);
-        queryBuilder.append(" AND m.id = :moderatorId ");
-        parameters.put("moderatorId", SecurityUtil.currentUserId());
+        parameters.put("moderatorId", moderatorId);
 
         if (filterDTO.getTitle() != null && !filterDTO.getTitle().isBlank()) {
             queryBuilder.append(" AND a.title like :title ");
             parameters.put("title", "%" + filterDTO.getTitle() + "%");
         }
         if (filterDTO.getCategoryId() != null && filterDTO.getCategoryId() > 0) {
-            selectBuilder.append(" INNER JOIN a.categoryList AS c ");
-            countBuilder.append(" INNER JOIN a.categoryList AS c ");
-            queryBuilder.append(" AND c.categoryId = :categoryId ");
+            selectBuilder.append(" INNER JOIN ArticleCategoryEntity AS a_c ON a.id = a_c.articleId ");
+            countBuilder.append(" INNER JOIN ArticleCategoryEntity AS a_c ON a.id = a_c.articleId ");
+            queryBuilder.append(" AND a_c.categoryId = :categoryId ");
             parameters.put("categoryId", filterDTO.getCategoryId());
         }
         if (filterDTO.getRegionId() != null && filterDTO.getRegionId() > 0) {
@@ -141,10 +149,11 @@ public class ArticleCustomRepository {
 
     public Page<Object[]> filterForPublisher(ArticleFilterDTOForPublisher filterDTO, int page, int size, Language language) {
         Map<String, Object> parameters = new LinkedHashMap<>();
-        StringBuilder selectBuilder = new StringBuilder("SELECT a.id, a.title, a.description, a.imageId, a.publishedDate, COALESCE(a.viewCount, 0) FROM ArticleEntity AS a ");
+        StringBuilder selectBuilder = new StringBuilder("SELECT a.id, a.title, a.description, att.id, att.path, a.publishedDate, COALESCE(a.viewCount, 0) FROM ArticleEntity AS a ");
         StringBuilder countBuilder = new StringBuilder("SELECT COUNT(a) FROM ArticleEntity AS a ");
-        StringBuilder queryBuilder = new StringBuilder(" WHERE 1 = 1 ");
-        queryBuilder.append(" AND a.language = :language ");
+        StringBuilder queryBuilder = new StringBuilder(
+                " LEFT JOIN AttachEntity AS att ON att.id = a.imageId " +
+                        " WHERE 1 = 1 AND a.language = :language ");
         parameters.put("language", language);
 
         if (filterDTO.getTitle() != null && !filterDTO.getTitle().isBlank()) {
@@ -152,9 +161,9 @@ public class ArticleCustomRepository {
             parameters.put("title", "%" + filterDTO.getTitle() + "%");
         }
         if (filterDTO.getCategoryId() != null && filterDTO.getCategoryId() > 0) {
-            selectBuilder.append(" INNER JOIN a.categoryList AS c ");
-            countBuilder.append(" INNER JOIN a.categoryList AS c ");
-            queryBuilder.append(" AND c.categoryId = :categoryId ");
+            selectBuilder.append(" INNER JOIN ArticleCategoryEntity AS a_c ON a.id = a_c.articleId ");
+            countBuilder.append(" INNER JOIN ArticleCategoryEntity AS a_c ON a.id = a_c.articleId ");
+            queryBuilder.append(" AND a_c.categoryId = :categoryId ");
             parameters.put("categoryId", filterDTO.getCategoryId());
         }
         if (filterDTO.getRegionId() != null && filterDTO.getRegionId() > 0) {

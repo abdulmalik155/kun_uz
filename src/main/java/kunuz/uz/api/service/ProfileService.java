@@ -169,9 +169,7 @@ public class ProfileService {
             throw new AppBadException("Moderator not found");
         }
         ProfileShort profileShort = optional.get();
-        ProfileShortDTO dto = new ProfileShortDTO();
-        dto.setName(profileShort.getName());
-        dto.setSurname(profileShort.getSurname());
+        ProfileShortDTO dto = new ProfileShortDTO(profileShort.getId(), profileShort.getName(), profileShort.getSurname(), profileShort.getPhotoId());
         return dto;
     }
 

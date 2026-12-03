@@ -84,10 +84,7 @@ public class ArticleCategoryService {
         List<CategoryShortDTO> result = new LinkedList<>();
         List<CategoryShort> resultList = repository.findAllByArticleIdAndLang(articleId, language.name());
         for (CategoryShort categoryShort : resultList) {
-            CategoryShortDTO dto = new CategoryShortDTO();
-            dto.setId(categoryShort.getId());
-            dto.setName(categoryShort.getName());
-            dto.setKey(categoryShort.getKey());
+            CategoryShortDTO dto = new CategoryShortDTO(categoryShort.getId(), categoryShort.getName(),categoryShort.getKey());
             result.add(dto);
         }
         return result;
@@ -98,10 +95,7 @@ public class ArticleCategoryService {
         Map<UUID, List<CategoryShortDTO>> resultMap = new LinkedHashMap<>();
         for (CategoryShort categoryShort : resultList) {
             UUID articleId = categoryShort.getArticleId();
-            CategoryShortDTO dto = new CategoryShortDTO();
-            dto.setId(categoryShort.getId());
-            dto.setName(categoryShort.getName());
-            dto.setKey(categoryShort.getKey());
+            CategoryShortDTO dto = new CategoryShortDTO(categoryShort.getId(), categoryShort.getName(),categoryShort.getKey());
             if (!resultMap.containsKey(articleId)) {
                 List<CategoryShortDTO> dtoList = new LinkedList<>();
                 dtoList.add(dto);

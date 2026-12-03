@@ -35,8 +35,9 @@ public interface ProfileRepository extends CrudRepository<ProfileEntity, Long>, 
 
     Optional<ProfileEntity> findByIdAndVisibleTrue(Long id);
 
-    @Query(value = "SELECT p.name AS name, " +
-            " p.surname AS surname " +
+    @Query(value = "SELECT p.id AS id, p.name AS name, " +
+            " p.surname AS surname, " +
+            " p.photoId AS photoId " +
             " FROM ProfileEntity AS p " +
             " INNER JOIN p.roleList AS rL " +
             " WHERE p.id = ?1 " +

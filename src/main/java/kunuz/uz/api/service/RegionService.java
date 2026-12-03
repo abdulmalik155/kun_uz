@@ -101,10 +101,7 @@ public class RegionService {
             throw new AppBadException("Region was not found for this article");
         }
         RegionShort region = regionShort.get();
-        RegionShortDTO dto = new RegionShortDTO();
-        dto.setId(region.getId());
-        dto.setName(region.getName());
-        dto.setKey(region.getKey());
+        RegionShortDTO dto = new RegionShortDTO(region.getId(), region.getKey(),region.getKey());
         return dto;
     }
 
@@ -114,10 +111,7 @@ public class RegionService {
         Map<UUID, RegionShortDTO> regionShortDTOMap = new LinkedHashMap<>();
         for (RegionShort regionShort : resultList) {
             UUID articleId = regionShort.getArticleId();
-            RegionShortDTO dto = new RegionShortDTO();
-            dto.setId(regionShort.getId());
-            dto.setKey(regionShort.getKey());
-            dto.setName(regionShort.getName());
+            RegionShortDTO dto = new RegionShortDTO(regionShort.getId(), regionShort.getKey(),regionShort.getKey());
             regionShortDTOMap.put(articleId, dto);
         }
         return regionShortDTOMap;

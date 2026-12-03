@@ -19,8 +19,5 @@ public class ArticleLikeService {
     public void likeTransaction(UUID articleId, EmotionEnum emotionEnum) {
         Long currentUserId = SecurityUtil.currentUserId();
         articleLikeRepository.likeTransaction(currentUserId, articleId, emotionEnum.name());
-
-
-
     }
 }

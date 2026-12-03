@@ -53,10 +53,12 @@ public interface ArticleRepository extends CrudRepository<ArticleEntity, UUID>, 
     @Query(value = "SELECT a.id AS id, " +
             " a.title AS title, " +
             " a.description AS description," +
-            " a.imageId AS imageId, " +
+            " attach.id AS imageId, " +
+            " attach.path AS imagePath, " +
             " a.publishedDate AS publishedDate " +
             " FROM ArticleEntity AS a " +
             " INNER JOIN a.sectionList AS s " +
+            " LEFT JOIN AttachEntity AS attach ON attach.id = a.imageId " +
             " WHERE s.sectionId = :sectionId " +
             " AND a.language = :language " +
             " AND a.visible = TRUE " +
@@ -69,9 +71,11 @@ public interface ArticleRepository extends CrudRepository<ArticleEntity, UUID>, 
             SELECT a.id AS id,
             a.title AS title,
             a.description AS description,
-            a.imageId AS imageId,
+            attach.id AS imageId,
+            attach.path AS imagePath,
             a.publishedDate AS publishedDate
             FROM ArticleEntity AS a
+            LEFT JOIN AttachEntity AS attach ON attach.id = a.imageId
             WHERE a.status = 'PUBLISHED'
             AND a.visible = TRUE
             AND a.id NOT IN ?1
@@ -80,20 +84,27 @@ public interface ArticleRepository extends CrudRepository<ArticleEntity, UUID>, 
                                               @Param("language") Language language,
                                               Pageable request);
 
+    //      id(uuid),title,description,image(id,url),published_date
+
     @Query(value = "SELECT a.id AS id, " +
             " a.title AS title, " +
             " a.description AS description," +
-            " a.imageId AS imageId, " +
+            " attach.id AS imageId, " +
+            " attach.path AS imagePath, " +
             " a.publishedDate AS publishedDate " +
             " FROM ArticleEntity AS a " +
-            " INNER JOIN a.categoryList AS c " +
-            " WHERE c.categoryId = :categoryId " +
+            " INNER JOIN ArticleCategoryEntity AS ac ON ac.articleId = a.id " +
+            " LEFT JOIN AttachEntity AS attach ON attach.id = a.imageId " +
+            " WHERE ac.categoryId = :categoryId " +
             " AND a.language = :language " +
             " AND a.visible = TRUE " +
             " AND a.status = 'PUBLISHED'")
     Page<ArticleShortMapper> findLastNByCategoryId(@Param("categoryId") Integer categoryId,
                                                    @Param("language") Language language,
                                                    Pageable request);
+
+
+
 
     @Query(value = "SELECT a.id AS id, " +
             " a.title AS title, " +
@@ -113,14 +124,90 @@ public interface ArticleRepository extends CrudRepository<ArticleEntity, UUID>, 
                                                 @Param("language") Language language,
                                                 Pageable request);
 
-    @Query(value = "SELECT a.id AS id, " +
+    @Query(value = """
+             SELECT a.id AS id,
+             a.title AS title,
+             a.description AS description,
+             a.content AS content,
+             att.id AS imageId,
+             att.path AS imagePath,
+             a.shared_count AS sharedCount,
+             r.id AS regionId,
+             r.key AS regionKey,
+             (CASE :language
+                    WHEN 'UZ' THEN r.name_uz
+                    WHEN 'RU' THEN r.name_ru
+                    WHEN 'EN' THEN r.name_en
+                    ELSE r.name_uz
+             END)
+             AS regionName,
+                            (SELECT json_agg(
+                                         jsonb_build_object(
+                                         'id', c.id,
+                                         'key', c.key,
+                                         'name', (CASE :language
+                                                        WHEN 'UZ' THEN c.name_uz
+                                                        WHEN 'RU' THEN c.name_ru
+                                                        WHEN 'EN' THEN c.name_en
+                                                        ELSE c.name_uz
+                                                        END)
+                                         ))
+                            FROM article_category AS ac
+                            INNER JOIN category AS c ON ac.category_id = c.id
+                            WHERE a.id = ac.article_id)
+             AS categoryJson,
+                            (SELECT json_agg(
+                                         jsonb_build_object(
+                                         'id', s.id,
+                                         'key', s.key,
+                                         'name', (CASE :language
+                                                        WHEN 'UZ' THEN s.name_uz
+                                                        WHEN 'RU' THEN s.name_ru
+                                                        WHEN 'EN' THEN s.name_en
+                                                        ELSE s.name_uz
+                                                        END)
+                                         ))
+                            FROM article_section AS a_s
+                            INNER JOIN section AS s ON a_s.section_id = s.id
+                            WHERE a.id = a_s.article_id)
+             AS sectionJson,
+                            (SELECT json_agg(
+                                         jsonb_build_object(
+                                         'id', t.id,
+                                         'name',t.name))
+                            FROM article_tag AS a_t
+                            INNER JOIN tag AS t ON a_t.tag_id = t.id
+                            WHERE a.id = a_t.article_id)
+             AS tagJson,
+             m.id AS moderatorId,
+             m.name AS moderatorName,
+             m.surname AS moderatorSurname,
+             m.photo_id AS moderatorPhotoId,
+             a.published_date AS publishedDate,
+             a.view_count AS viewCount,
+             a.like_count AS likeCount
+             FROM article AS a
+             INNER JOIN region AS r ON a.region_id = r.id
+             INNER JOIN profile AS m ON a.moderator_id = m.id
+             LEFT JOIN attach AS att ON att.id = a.image_id
+             WHERE r.id = :regionId
+             AND a.language = :language
+             AND a.visible = TRUE
+             AND a.status = 'PUBLISHED'""", nativeQuery = true)
+    Page<ArticleFullMapper> findLastNByRegionIdNative(@Param("regionId") Integer regionId,
+                                                @Param("language") String language,
+                                                Pageable request);
+
+    @Query(value = "SELECT a.id AS id, "+
             " a.title AS title, " +
             " a.description AS description," +
-            " a.imageId AS imageId, " +
+            " attach.id AS imageId, " +
+            " attach.path AS imagePath, " +
             " a.publishedDate AS publishedDate " +
             " FROM ArticleEntity AS a " +
             " INNER JOIN ArticleTagEntity AS articleTag ON articleTag.articleId = a.id " +
             " INNER JOIN TagEntity AS tag ON articleTag.tagId = tag.id " +
+            " LEFT JOIN AttachEntity AS attach ON attach.id = a.imageId " +
             " WHERE a.visible = TRUE " +
             " AND a.language = :language " +
             " AND tag.name = :tagName ")
@@ -132,10 +219,12 @@ public interface ArticleRepository extends CrudRepository<ArticleEntity, UUID>, 
     @Query(value = "SELECT a.id AS id, " +
             " a.title AS title, " +
             " a.description AS description," +
-            " a.imageId AS imageId, " +
+            " attach.id AS imageId, " +
+            " attach.path AS imagePath, " +
             " a.publishedDate AS publishedDate " +
             " FROM ArticleEntity AS a " +
             " INNER JOIN a.sectionList AS s " +
+            " LEFT JOIN AttachEntity AS attach ON attach.id = a.imageId " +
             " WHERE a.status = 'PUBLISHED' " +
             " AND a.visible = TRUE " +
             " AND a.id <> :articleId " +
@@ -168,10 +257,12 @@ public interface ArticleRepository extends CrudRepository<ArticleEntity, UUID>, 
     @Query(value = "SELECT a.id AS id, " +
             " a.title AS title, " +
             " a.description AS description, " +
-            " a.imageId AS imageId, " +
+            " attach.id AS imageId, " +
+            " attach.path AS imagePath, " +
             " a.publishedDate AS publishedDate," +
             " a.viewCount AS viewCount " +
             " FROM ArticleEntity AS a " +
+            " LEFT JOIN AttachEntity AS attach ON attach.id = a.imageId " +
             " WHERE a.id <> ?1 " +
             " AND a.language = ?2 " +
             " AND a.visible = TRUE " +
@@ -179,6 +270,79 @@ public interface ArticleRepository extends CrudRepository<ArticleEntity, UUID>, 
             " ORDER BY a.viewCount DESC, a.publishedDate DESC " +
             " LIMIT 4")
     List<ArticleShortMapper> find4MostReadExcept(UUID articleId, Language language);
+
+    @Query(value = """
+             SELECT a.id AS id,
+             a.title AS title,
+             a.description AS description,
+             a.content AS content,
+             att.id AS imageId,
+             att.path AS imagePath,
+             a.shared_count AS sharedCount,
+             r.id AS regionId,
+             r.key AS regionKey,
+             (CASE :language
+                    WHEN 'UZ' THEN r.name_uz
+                    WHEN 'RU' THEN r.name_ru
+                    WHEN 'EN' THEN r.name_en
+                    ELSE r.name_uz
+             END)
+             AS regionName,
+                            (SELECT json_agg(
+                                         jsonb_build_object(
+                                         'id', c.id,
+                                         'key', c.key,
+                                         'name', (CASE :language
+                                                        WHEN 'UZ' THEN c.name_uz
+                                                        WHEN 'RU' THEN c.name_ru
+                                                        WHEN 'EN' THEN c.name_en
+                                                        ELSE c.name_uz
+                                                        END)
+                                         ))
+                            FROM article_category AS ac
+                            INNER JOIN category AS c ON ac.category_id = c.id
+                            WHERE a.id = ac.article_id)
+             AS categoryJson,
+                            (SELECT json_agg(
+                                         jsonb_build_object(
+                                         'id', s.id,
+                                         'key', s.key,
+                                         'name', (CASE :language
+                                                        WHEN 'UZ' THEN s.name_uz
+                                                        WHEN 'RU' THEN s.name_ru
+                                                        WHEN 'EN' THEN s.name_en
+                                                        ELSE s.name_uz
+                                                        END)
+                                         ))
+                            FROM article_section AS a_s
+                            INNER JOIN section AS s ON a_s.section_id = s.id
+                            WHERE a.id = a_s.article_id)
+             AS sectionJson,
+                            (SELECT json_agg(
+                                         jsonb_build_object(
+                                         'id', t.id,
+                                         'name',t.name))
+                            FROM article_tag AS a_t
+                            INNER JOIN tag AS t ON a_t.tag_id = t.id
+                            WHERE a.id = a_t.article_id)
+             AS tagJson,
+             m.id AS moderatorId,
+             m.name AS moderatorName,
+             m.surname AS moderatorSurname,
+             m.photo_id AS moderatorPhotoId,
+             a.published_date AS publishedDate,
+             a.view_count AS viewCount,
+             a.like_count AS likeCount
+             FROM article AS a
+             INNER JOIN region AS r ON a.region_id = r.id
+             INNER JOIN profile AS m ON a.moderator_id = m.id
+             LEFT JOIN attach AS att ON att.id = a.image_id
+             WHERE a.id = :articleId
+             AND a.language = :language
+             AND a.visible = TRUE
+             AND a.status = 'PUBLISHED'""", nativeQuery = true)
+    Optional<ArticleFullMapper> findByIdAndLang(@Param("articleId") UUID articleId,
+                                                @Param("language") String language);
 
 //    @Modifying
 //    @Transactional

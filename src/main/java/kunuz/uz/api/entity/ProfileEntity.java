@@ -51,7 +51,7 @@ public class ProfileEntity {
     private LocalDateTime createdDate;
 
     @Column(name = "photo_id")
-    private Long photoId;
+    private String photoId;
 
     @Column(name = "admin_id")
     private Long adminId;
