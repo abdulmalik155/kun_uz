@@ -10,7 +10,6 @@ import kunuz.uz.api.entity.ArticleEntity;
 import kunuz.uz.api.enums.ArticleStatus;
 import kunuz.uz.api.enums.Language;
 import kunuz.uz.api.enums.ProfileRole;
-import kunuz.uz.api.exceptions.AppBadException;
 import kunuz.uz.api.exceptions.ArticleNotFoundException;
 import kunuz.uz.api.exceptions.TooManyRequestException;
 import kunuz.uz.api.exceptions.UnauthorizedProfileException;
@@ -24,6 +23,7 @@ import kunuz.uz.api.util.PaginationUtil;
 import kunuz.uz.api.util.SecurityUtil;
 import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Profile;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -34,7 +34,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class ArticleService {
@@ -117,18 +120,30 @@ public class ArticleService {
         Long articleModeratorId = getOrThrow(articleId).getModeratorId();
         if (!articleModeratorId.equals(SecurityUtil.currentUserId()))
             throw new UnauthorizedProfileException("Unauthorized moderator");
-        repository.updateVisibleById(articleId);
+        repository.updateVisibleById(articleId, articleModeratorId, LocalDateTime.now());
         return "Successfully deleted";
     }
 
-    public String changeStatusById(UUID articleId, ArticleStatus status) {
-        ArticleEntity existing = getOrThrow(articleId);
-        Long publisherId = SecurityUtil.currentUserId();
 
-        if (existing.getPublisherId() != null && !existing.getPublisherId().equals(publisherId)) {
+    @Transactional(rollbackFor = {RuntimeException.class})
+    public String changeStatusById(UUID articleId, ArticleStatus status) {
+        Optional<ArticleShortMapper> optional = repository.findByIdAndVisibleTrue(articleId);
+        if(optional.isEmpty()){
+            throw new ArticleNotFoundException("Article not found");
+        }
+        ArticleShortMapper existing = optional.get();
+        Long publisherId = SecurityUtil.currentUserId();
+//status,moderatorId, publisherId,publishedDate,
+
+        List<ProfileRole> rolesOfPublisher = roleService.getAllByProfileId(publisherId);
+        if(rolesOfPublisher.isEmpty()){
+            throw new UnauthorizedProfileException("This profile does not have publisher id");
+        }
+        boolean hasPublisherRole = rolesOfPublisher.contains(ProfileRole.ROLE_PUBLISHER);
+        if (existing.getPublisherId() != null && !existing.getPublisherId().equals(publisherId) && hasPublisherRole) {
             throw new IllegalArgumentException("Only the one who published it can change it's status");
         }
-        if (existing.getModeratorId().equals(publisherId)) {
+        if (existing.getModeratorId().equals(publisherId) && !hasPublisherRole) {
             throw new IllegalArgumentException("Even if moderator also has publisher role he/she can't publish it at the same time");
         }
         if (existing.getPublishedDate() == null && status.equals(ArticleStatus.NOT_PUBLISHED)) {
@@ -137,12 +152,12 @@ public class ArticleService {
         if (status.equals(ArticleStatus.PUBLISHED) && (existing.getPublishedDate() != null && existing.getStatus().equals(status))) {
             throw new IllegalArgumentException("Kallavaram! it's already published");
         }
-        if (status.equals(ArticleStatus.PUBLISHED) && existing.getPublishedDate() == null && existing.getStatus().equals(ArticleStatus.NOT_PUBLISHED)) {
-            existing.setPublishedDate(LocalDateTime.now());
+        if (status.equals(ArticleStatus.PUBLISHED) && (existing.getPublishedDate() == null || existing.getStatus().equals(ArticleStatus.NOT_PUBLISHED))) {
+            repository.updateStatusById(status, publisherId, LocalDateTime.now(), articleId);
+        }else{
+            repository.updateStatusById(status, publisherId, null, articleId);
+
         }
-        existing.setStatus(status);
-        existing.setPublisherId(publisherId);
-        repository.save(existing);
         return "Status is changed successfully";
     }
 

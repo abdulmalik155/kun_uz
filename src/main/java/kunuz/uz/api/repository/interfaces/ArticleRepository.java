@@ -2,6 +2,7 @@ package kunuz.uz.api.repository.interfaces;
 
 import jakarta.transaction.Transactional;
 import kunuz.uz.api.entity.ArticleEntity;
+import kunuz.uz.api.enums.ArticleStatus;
 import kunuz.uz.api.enums.Language;
 import kunuz.uz.api.mapper.article.ArticleFullMapper;
 import kunuz.uz.api.mapper.article.ArticleShortMapper;
@@ -16,6 +17,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -25,8 +27,8 @@ public interface ArticleRepository extends CrudRepository<ArticleEntity, UUID>, 
 
     @Transactional
     @Modifying
-    @Query(value = "UPDATE ArticleEntity AS a SET a.visible = FALSE WHERE a.id = ?1")
-    void updateVisibleById(UUID id);
+    @Query(value = "UPDATE ArticleEntity AS a SET a.visible = FALSE, a.deletedBy = ?2, a.deletedDate = ?3 WHERE a.id = ?1")
+    void updateVisibleById(UUID id, Long moderatorId, LocalDateTime deletedDate);
 
     @Query(value = "SELECT a " +
             " FROM ArticleEntity AS a " +
@@ -343,6 +345,31 @@ public interface ArticleRepository extends CrudRepository<ArticleEntity, UUID>, 
              AND a.status = 'PUBLISHED'""", nativeQuery = true)
     Optional<ArticleFullMapper> findByIdAndLang(@Param("articleId") UUID articleId,
                                                 @Param("language") String language);
+
+    @Query(value = "SELECT a.id AS id, "+
+            " a.title AS title, " +
+            " a.description AS description," +
+            " attach.id AS imageId, " +
+            " attach.path AS imagePath, " +
+            " a.publishedDate AS publishedDate, " +
+            " pub.id AS publisherId, " +
+            " mod.id AS moderatorId," +
+            " a.status AS status " +
+            " FROM ArticleEntity AS a " +
+            " LEFT JOIN  AttachEntity AS attach ON attach.id = a.imageId " +
+            " INNER JOIN ProfileEntity AS pub ON pub.id = a.publisherId " +
+            " INNER JOIN ProfileEntity AS mod ON mod.id = a.moderatorId " +
+            " WHERE a.visible = TRUE " +
+            " AND a.id = ?1 ")
+    Optional<ArticleShortMapper> findByIdAndVisibleTrue(UUID articleId);
+
+
+    @Modifying
+    @Transactional
+    @Query(value = """
+        UPDATE ArticleEntity AS a SET a.status = ?1, a.publisherId = ?2, a.publishedDate = COALESCE(?3, a.publishedDate) WHERE a.id = ?4
+""")
+    void updateStatusById(ArticleStatus status, Long publisherId, LocalDateTime now, UUID articleId);
 
 //    @Modifying
 //    @Transactional

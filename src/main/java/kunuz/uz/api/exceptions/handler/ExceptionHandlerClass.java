@@ -15,11 +15,14 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingPathVariableException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 import tools.jackson.databind.exc.InvalidFormatException;
 
 import java.sql.SQLException;
@@ -41,6 +44,40 @@ public class ExceptionHandlerClass extends ResponseEntityExceptionHandler {
             errors.add(fieldError.getDefaultMessage());
         }
         body.put("errors", errors);
+        return new ResponseEntity<>(body, headers, status);
+    }
+
+    @Override
+    protected @Nullable ResponseEntity<Object> handleMissingPathVariable(MissingPathVariableException ex,
+                                                                         HttpHeaders headers,
+                                                                         HttpStatusCode status,
+                                                                         WebRequest request) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("timestamp", new Date());
+        body.put("status", status.value());
+        body.put("errors", ex.getMessage());
+        return new ResponseEntity<>(body, headers, status);
+    }
+
+    protected @Nullable ResponseEntity<Object> handleNoResourceFoundException( NoResourceFoundException ex,
+                                                                            HttpHeaders headers,
+                                                                            HttpStatusCode status,
+                                                                            WebRequest request) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("timestamp", new Date());
+        body.put("status", status.value());
+        body.put("errors", ex.getMessage());
+        return new ResponseEntity<>(body, headers, status);
+    }
+
+    protected @Nullable ResponseEntity<Object> handleNoHandlerFoundException(NoHandlerFoundException ex,
+                                                                             HttpHeaders headers,
+                                                                             HttpStatusCode status,
+                                                                             WebRequest request) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("timestamp", new Date());
+        body.put("status", status.value());
+        body.put("errors", ex.getMessage());
         return new ResponseEntity<>(body, headers, status);
     }
 

@@ -65,7 +65,6 @@ public class ArticleSectionService {
 
     public List<SectionResponseDTO> getAllDTOByArticleId(UUID articleId) {
         List<SectionResponseDTO> responseList = new LinkedList<>();
-
         for (SectionEntity sectionEntity : repository.findAllByArticleId(articleId)) {
             responseList.add(util.toDto(sectionEntity));
         }

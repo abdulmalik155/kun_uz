@@ -29,24 +29,24 @@ public class ArticleController {
     @Autowired
     private ArticleService service;
 
-    @PostMapping(value = "")
+    @PostMapping(value = "/create")
     public ResponseEntity<ArticleResponseDTO> create(@RequestBody ArticleRequestDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.create(dto));
     }
 
-    @PutMapping(value = "")
-    public ResponseEntity<ArticleResponseDTO> update(@RequestHeader("article-id") UUID articleId,
+    @PutMapping(value = "/update/{id}")
+    public ResponseEntity<ArticleResponseDTO> update(@PathVariable("id") UUID articleId,
                                                      @RequestBody ArticleRequestDTO dto) {
         return ResponseEntity.ok(service.update(articleId, dto));
     }
 
-    @DeleteMapping(value = "")
-    public ResponseEntity<?> delete(@RequestHeader("id") UUID id) {
+    @DeleteMapping(value = "/delete/{id}")
+    public ResponseEntity<?> delete(@PathVariable("id") UUID id) {
         return ResponseEntity.status(HttpStatus.NO_CONTENT).body(service.delete(id));
     }
 
-    @PutMapping(value = "/status")
-    public ResponseEntity<?> changeStatusById(@RequestHeader("article-id") UUID articleId,
+    @PutMapping(value = "/status/{id}")
+    public ResponseEntity<?> changeStatusById(@PathVariable("id") UUID articleId,
                                               @RequestParam("status") ArticleStatus status) {
         return ResponseEntity.status(HttpStatus.NO_CONTENT).body(service.changeStatusById(articleId, status));
     }

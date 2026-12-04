@@ -26,6 +26,7 @@ public class SectionUtil implements BaseEntityUtil<SectionRequestDTO, SectionRes
         dto.setNameUz(entity.getNameUz());
         dto.setNameRu(entity.getNameRu());
         dto.setNameEn(entity.getNameEn());
+        dto.setKey(entity.getKey());
         dto.setCreatedDate(entity.getCreatedDate());
         return dto;
     }

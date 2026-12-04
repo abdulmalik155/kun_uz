@@ -88,7 +88,7 @@ public class AttachService {
 
     private String getExtension(@Nullable String originalFilename) {
         int lastDot = originalFilename.lastIndexOf(".");
-        return originalFilename.substring(lastDot);
+        return originalFilename.substring(lastDot + 1);
     }
 
     private String getYMDString() {
