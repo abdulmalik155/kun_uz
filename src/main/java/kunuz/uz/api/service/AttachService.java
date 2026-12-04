@@ -1,24 +1,18 @@
 package kunuz.uz.api.service;
 
 import jakarta.transaction.Transactional;
-import jakarta.validation.constraints.NotNull;
 import kunuz.uz.api.dto.response.AttachResponseDTO;
 import kunuz.uz.api.entity.AttachEntity;
 import kunuz.uz.api.exceptions.AttachFileNotFoundException;
 import kunuz.uz.api.exceptions.EmptyFileException;
 import kunuz.uz.api.repository.interfaces.AttachRepository;
 import kunuz.uz.api.util.PaginationUtil;
-import kunuz.uz.api.util.SecurityUtil;
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.*;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -27,7 +21,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.net.MalformedURLException;
 import java.nio.file.Files;
@@ -45,6 +38,9 @@ public class AttachService {
     @Value("${attach.folder.name}")
     private String folderName;
 
+    @Value("${server.port}")
+    private String port;
+
     @Transactional(rollbackOn = {RuntimeException.class})
     public AttachResponseDTO upload(MultipartFile file, Long creatorId) {
         if (file.isEmpty()) {
@@ -57,7 +53,7 @@ public class AttachService {
             String extension = getExtension(file.getOriginalFilename());
 
             File folder = new File(folderName + "/" + pathFolder);
-            if(!folder.exists()){
+            if (!folder.exists()) {
                 boolean created = folder.mkdirs();
             }
 
@@ -75,15 +71,19 @@ public class AttachService {
             entity.setExtension(extension);
             repository.save(entity);
             return toDTO(entity);
-        }catch (IOException ex){
+        } catch (IOException ex) {
             ex.printStackTrace();
             throw new RuntimeException();
         }
     }
 
     private AttachResponseDTO toDTO(AttachEntity entity) {
-        AttachResponseDTO dto = new AttachResponseDTO(entity.getId(), entity.getPath());
+        AttachResponseDTO dto = new AttachResponseDTO(entity.getId(), openUrl(entity.getId()));
         return dto;
+    }
+
+    private String openUrl(String fileId) {
+        return "http://localhost:" + port + "/api/v1/attach/open/" + fileId;
     }
 
     private String getExtension(@Nullable String originalFilename) {
@@ -117,7 +117,7 @@ public class AttachService {
                     .body(resource);
         } catch (Exception e) {
             e.printStackTrace();
-            if (e instanceof AttachFileNotFoundException ex){
+            if (e instanceof AttachFileNotFoundException ex) {
                 throw ex;
             }
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
@@ -151,16 +151,16 @@ public class AttachService {
         if (file.exists()) {
             isDeleted = file.delete();
         }
-        if (!isDeleted){
+        if (!isDeleted) {
             throw new RuntimeException("Something went wrong");
         }
         return isDeleted;
     }
 
     public PageImpl<AttachResponseDTO> getAll(int page, int size) {
-        PaginationUtil.check(page,size);
+        PaginationUtil.check(page, size);
         page--;
-        Pageable pageable = PageRequest.of(page, size);
+        Pageable pageable = PageRequest.of(page, size, Sort.by("createdDate").descending());
         Page<AttachEntity> entityPages = repository.findAll(pageable);
         return new PageImpl<>(entityPages.stream().map(this::toDTO).toList(), pageable, entityPages.getTotalElements());
     }
@@ -170,7 +170,7 @@ public class AttachService {
     }
 
     private AttachEntity getOrThrow(String fileId) {
-        return repository.findById(fileId).orElseThrow(()->
+        return repository.findById(fileId).orElseThrow(() ->
                 new AttachFileNotFoundException("File not found"));
     }
 }

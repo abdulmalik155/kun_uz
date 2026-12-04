@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Request Header Example</title>
+</head>
+<body>
+
+<button onclick="downloadImage()">Download Image of Giraffe</button>
+
+<script>
+    async function downloadImage() {
+        const imageUrl = 'http://localhost:9090/api/v1/attach/download/4254b68a-be03-4775-a1cb-b28f1ccc1288..jpg';
+
+        try {
+            // 1. Fetch the image with your custom request headers
+            const response = await fetch(imageUrl, {
+                method: 'GET',
+                headers: {
+                    'Authorization': 'Bearer eyJhbGciOiJIUzUxMiJ9.eyJ1c2VybmFtZSI6Ijk1MTIzNDU2NyIsInJvbGVzIjpbIlJPTEVfTU9ERVJBVE9SIl0sInR5cGUiOiJBQ0NFU1MiLCJzdWIiOiIxODIiLCJpYXQiOjE3OTYzNjA4OTcsImV4cCI6MTc5NjQ0NzI5N30.V434EtYzcmrNR3RFuTzuKKny8TLUr56VXaCqfkZiZdWkdGZzQxT0dJHWzCETQaF2kw2Bu-6-eKk4KjljWAye4Q'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! Status: ${response.status}`);
+            }
+
+            // 2. Convert the response into a binary Blob
+            const blob = await response.blob();
+
+            // 3. Create a temporary local URL for the Blob
+            const blobUrl = window.URL.createObjectURL(blob);
+
+            // 4. Create a hidden link, click it to trigger download, and clean up
+            const link = document.createElement('a');
+            link.href = blobUrl;
+            link.download = 'downloaded-image.jpg'; // Filename for the user
+            document.body.appendChild(link);
+            link.click();
+
+            // Remove the temporary link and free memory
+            link.remove();
+            window.URL.revokeObjectURL(blobUrl);
+
+        } catch (error) {
+            console.error('Download failed:', error);
+        }
+    }
+</script>
+
+</body>
+</html>
