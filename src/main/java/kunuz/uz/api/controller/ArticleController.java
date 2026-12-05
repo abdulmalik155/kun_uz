@@ -35,7 +35,7 @@ public class ArticleController {
     }
 
     @PutMapping(value = "/update/{id}")
-    public ResponseEntity<ArticleResponseDTO> update(@PathVariable("id") UUID articleId,
+    public ResponseEntity<ArticleResponseDTO> update(@PathVariable(value = "id") UUID articleId,
                                                      @RequestBody ArticleRequestDTO dto) {
         return ResponseEntity.ok(service.update(articleId, dto));
     }
@@ -46,13 +46,14 @@ public class ArticleController {
     }
 
     @PutMapping(value = "/status/{id}")
-    public ResponseEntity<?> changeStatusById(@PathVariable("id") UUID articleId,
-                                              @RequestParam("status") ArticleStatus status) {
-        return ResponseEntity.status(HttpStatus.NO_CONTENT).body(service.changeStatusById(articleId, status));
+    public ResponseEntity<?> changeStatusById(@PathVariable(value = "id") UUID articleId,
+                                              @RequestParam(value = "status") ArticleStatus status) {
+        service.changeStatusById(articleId, status);
+        return ResponseEntity.noContent().build();
     }
 
-    @GetMapping(value = "/by-section")
-    public ResponseEntity<Page<ArticleShortInfo>> getBySectionId(@RequestHeader(value = "section-id") Integer sectionId,
+    @GetMapping(value = "/by-section/{id}")
+    public ResponseEntity<Page<ArticleShortInfo>> getBySectionId(@PathVariable(value = "id") Integer sectionId,
                                                                  @RequestParam(value = "page", defaultValue = "1") int page,
                                                                  @RequestParam(value = "size", defaultValue = "10") int size) {
         return ResponseEntity.ok(service.getBySectionId(page, size, sectionId));
@@ -63,53 +64,52 @@ public class ArticleController {
         return ResponseEntity.ok(service.getLast12Except(dto));
     }
 
-    @GetMapping(value = "/by-category")
-    public ResponseEntity<Page<ArticleShortInfo>> getByCategoryId(@RequestHeader(value = "category-id") Integer categoryId,
+    @GetMapping(value = "/by-category/{id}")
+    public ResponseEntity<Page<ArticleShortInfo>> getByCategoryId(@PathVariable(value = "id") Integer categoryId,
                                                                   @RequestParam(value = "page", defaultValue = "1") int page,
                                                                   @RequestParam(value = "size", defaultValue = "10") int size) {
         return ResponseEntity.ok(service.getByCategoryId(page, size, categoryId));
     }
 
-    @GetMapping(value = "/by-region")
-    public ResponseEntity<Page<ArticleFullInfo>> findLastNByRegionId(@RequestHeader(value = "region-id") Integer regionId,
+    @GetMapping(value = "/by-region/{id}")
+    public ResponseEntity<Page<ArticleFullInfo>> findLastNByRegionId(@PathVariable(value = "id") Integer regionId,
                                                                      @RequestParam(value = "limit", defaultValue = "10") int size) {
         return ResponseEntity.ok(service.findLastNByRegionId(size, regionId));
     }
 
-    @GetMapping(value = "/by-id-and-lang")
-    public ResponseEntity<ArticleFullInfo> getByIdAndLang(@RequestHeader(value = "article-id") UUID articleId) {
+    @GetMapping(value = "/by-id-and-lang/{id}")
+    public ResponseEntity<ArticleFullInfo> getByIdAndLang(@PathVariable(value = "id") UUID articleId) {
         return ResponseEntity.ok(service.getByIdAndLang(articleId));
     }
 
     @GetMapping(value = "/by-tag-name")
-    public ResponseEntity<Page<ArticleShortInfo>> getByTagName(@RequestHeader(value = "tag-name") String tagName,
-                                                               @RequestParam(value = "page", defaultValue = "1") int page,
-                                                               @RequestParam(value = "size", defaultValue = "10") int size) {
-        return ResponseEntity.ok(service.getByTagName(page, size, tagName));
+    public ResponseEntity<Page<ArticleShortInfo>> getByTagName(@RequestParam(value = "name") String tagName,
+                                                               @RequestParam(value = "limit", defaultValue = "10") int limit) {
+        return ResponseEntity.ok(service.getByTagName(limit, tagName));
     }
 
-    @GetMapping(value = "/last-4-by-section")
-    public ResponseEntity<Page<ArticleShortInfo>> getLast4BySectionId(@RequestHeader("article-id") UUID articleId,
-                                                                      @RequestHeader(value = "section-id") Integer sectionId) {
+    @GetMapping(value = "/last-4-by-section/{id}/{section-id}")
+    public ResponseEntity<Page<ArticleShortInfo>> getLast4BySectionId(@PathVariable(value = "id") UUID articleId,
+                                                                      @PathVariable(value = "section-id") Integer sectionId) {
         return ResponseEntity.ok(service.getLast4BySectionId(articleId, sectionId));
     }
 
     @PostMapping(value = "/{id}/view")
-    public ResponseEntity<?> increaseArticleView(@PathVariable("id") UUID articleId, HttpServletRequest request) {
+    public ResponseEntity<?> increaseArticleView(@PathVariable(value = "id") UUID articleId, HttpServletRequest request) {
         String clientIp = HttpRequestUtil.getClientIp(request);
         service.incrementViewIfUnique(articleId, clientIp);
         return ResponseEntity.ok().build();
     }
 
     @PostMapping(value = "/{id}/share")
-    public ResponseEntity<?> increaseArticleShareCount(@PathVariable("id") UUID articleId, HttpServletRequest request) {
+    public ResponseEntity<?> increaseArticleShareCount(@PathVariable(value = "id") UUID articleId, HttpServletRequest request) {
         String clientIp = HttpRequestUtil.getClientIp(request);
         service.incrementShareCount(articleId, clientIp);
         return ResponseEntity.ok().build();
     }
 
     @GetMapping(value = "/4-most-read/{id}")
-    public ResponseEntity<List<ArticleShortInfo>> get4MostReadExcept(@PathVariable("id") UUID articleId) {
+    public ResponseEntity<List<ArticleShortInfo>> get4MostReadExcept(@PathVariable(value = "id") UUID articleId) {
         return ResponseEntity.ok(service.get4MostReadExcept(articleId));
     }
 

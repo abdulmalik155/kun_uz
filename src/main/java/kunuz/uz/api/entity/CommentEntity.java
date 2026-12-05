@@ -21,12 +21,28 @@ public class CommentEntity {
     @Column(name = "updated_date")
     private LocalDateTime updatedDate;
 
+    @Column(name = "like_count", columnDefinition = "bigInt default 0")
+    private Long likeCount;
+
+    @Column(name = "dislike_count", columnDefinition = "bigInt default 0")
+    private Long dislikeCount;
+
     @Column(name = "profile_id")
     private Long profileId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "profile_id", insertable = false, updatable = false, nullable = false)
     private ProfileEntity profile;
+
+    @Column(name = "deleted_by_id")
+    private Long deletedById;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "deleted_by_id", insertable = false, updatable = false, nullable = false)
+    private ProfileEntity deletedBy;
+
+    @Column(name = "deleted_date")
+    private LocalDateTime deletedDate;
 
     @Column(name = "content", nullable = false, columnDefinition = "text")
     private String content;
@@ -39,14 +55,14 @@ public class CommentEntity {
     private ArticleEntity article;
 
     @Column(name = "reply_id")
-    private Long replyId;
+    private Integer replyId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "reply_id", insertable = false, updatable = false, nullable = false)
     private CommentEntity replyTo;
 
     @Column(name = "visible", columnDefinition = "boolean default true", nullable = false)
-    private Boolean visible = true;
+    private Boolean visible = Boolean.TRUE;
 
     @CreationTimestamp
     @Column(name = "created_date", nullable = false)

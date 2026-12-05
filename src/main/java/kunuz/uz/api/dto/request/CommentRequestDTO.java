@@ -15,6 +15,9 @@ public record CommentRequestDTO(
         UUID articleId,
 
         @Positive(message = "Id can only be positive integer for comment's id")
-        Integer replyId
+        Integer replyId,
+
+        @Positive(message = "Id can only be positive integer for comment's id")
+        Integer commentId
 ) {
 }

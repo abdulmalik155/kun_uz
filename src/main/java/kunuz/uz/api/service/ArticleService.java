@@ -126,7 +126,7 @@ public class ArticleService {
 
 
     @Transactional(rollbackFor = {RuntimeException.class})
-    public String changeStatusById(UUID articleId, ArticleStatus status) {
+    public void changeStatusById(UUID articleId, ArticleStatus status) {
         Optional<ArticleShortMapper> optional = repository.findByIdAndVisibleTrue(articleId);
         if(optional.isEmpty()){
             throw new ArticleNotFoundException("Article not found");
@@ -156,9 +156,7 @@ public class ArticleService {
             repository.updateStatusById(status, publisherId, LocalDateTime.now(), articleId);
         }else{
             repository.updateStatusById(status, publisherId, null, articleId);
-
         }
-        return "Status is changed successfully";
     }
 
     public Page<ArticleShortInfo> getBySectionId(int page, int size, Integer sectionId) {
@@ -186,8 +184,8 @@ public class ArticleService {
         return new PageImpl<>(toShortInfoList(entities.getContent()), entities.getPageable(), entities.getTotalElements());
     }
 
-    public Page<ArticleFullInfo> findLastNByRegionId(int size, Integer regionId) {
-        PageRequest request = PageRequest.of(0, size, Sort.by("publishedDate").descending());
+    public Page<ArticleFullInfo> findLastNByRegionId(int limit, Integer regionId) {
+        PageRequest request = PageRequest.of(0, limit, Sort.by("publishedDate").descending());
         Language language = LanguageUtil.currentLang();
         Page<ArticleFullMapper> fullInfoPage = repository.findLastNByRegionIdNative(regionId, language.name(), request);
         List<ArticleFullInfo> result = toFullInfoList(fullInfoPage.getContent());
@@ -239,10 +237,8 @@ public class ArticleService {
         return info;
     }
 
-    public Page<ArticleShortInfo> getByTagName(int page, int size, String tagName) {
-        PaginationUtil.check(page, size);
-        page--;
-        PageRequest request = PageRequest.of(page, size, Sort.by("publishedDate").descending());
+    public Page<ArticleShortInfo> getByTagName(int size, String tagName) {
+        PageRequest request = PageRequest.of(0, size, Sort.by("publishedDate").descending());
         Language language = LanguageUtil.currentLang();
         Page<ArticleShortMapper> entities = repository.findLastNByTagName(tagName.trim(), language, request);
         return new PageImpl<>(toShortInfoList(entities.getContent()), entities.getPageable(), entities.getTotalElements());

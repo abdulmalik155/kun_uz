@@ -2,6 +2,7 @@ package kunuz.uz.api.exceptions.handler;
 
 import io.jsonwebtoken.JwtException;
 import kunuz.uz.api.exceptions.*;
+import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.TypeMismatchException;
 import org.springframework.dao.DataAccessException;
@@ -29,6 +30,7 @@ import java.sql.SQLException;
 import java.util.*;
 
 @ControllerAdvice
+@Slf4j
 public class ExceptionHandlerClass extends ResponseEntityExceptionHandler {
     @Override
     protected @Nullable ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex,
@@ -211,6 +213,7 @@ public class ExceptionHandlerClass extends ResponseEntityExceptionHandler {
 
         if(rootCause instanceof SQLException slqEx){
             String errCode = slqEx.getSQLState();
+            log.warn("Data integrity violation exception: {}", errCode);
             return switch (errCode){
                 case null -> ResponseEntity
                         .status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -245,6 +248,7 @@ public class ExceptionHandlerClass extends ResponseEntityExceptionHandler {
 
         if(rootCause instanceof SQLException slqEx){
             String errCode = slqEx.getSQLState();
+            log.warn("Data access violation exception: {}", errCode);
             return switch (errCode){
                 case null -> ResponseEntity
                         .status(HttpStatus.INTERNAL_SERVER_ERROR)
