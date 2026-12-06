@@ -22,10 +22,10 @@ public class CommentEntity {
     private LocalDateTime updatedDate;
 
     @Column(name = "like_count", columnDefinition = "bigInt default 0")
-    private Long likeCount;
+    private Long likeCount = 0L;
 
     @Column(name = "dislike_count", columnDefinition = "bigInt default 0")
-    private Long dislikeCount;
+    private Long dislikeCount = 0L;
 
     @Column(name = "profile_id")
     private Long profileId;

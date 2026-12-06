@@ -107,6 +107,7 @@ public class ProfileService {
         ProfileEntity entityToUpdate = getOrThrow(SecurityUtil.currentUserId());
         entityToUpdate.setName(dto.getName());
         entityToUpdate.setSurname(dto.getSurname());
+        entityToUpdate.setPhotoId(dto.getPhotoId());
         repository.save(entityToUpdate);
         return util.toDto(entityToUpdate);
     }

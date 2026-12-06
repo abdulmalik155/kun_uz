@@ -16,4 +16,6 @@ public class ProfileUpdateDetailDTO {
     @NotBlank(message = "surname is required")
     @Size(min = 3, max = 255, message = "Minimum length of surname is 3")
     private String surname;
+
+    private String photoId;
 }

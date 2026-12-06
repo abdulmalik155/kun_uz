@@ -236,6 +236,7 @@ public class ExceptionHandlerClass extends ResponseEntityExceptionHandler {
                                 .body(Map.of("timestamp", new Date(),"status", HttpStatus.INTERNAL_SERVER_ERROR,"error", "Database error occurred"));
             };
         }
+        log.warn("Data integrity violation exception");
 
         return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -266,6 +267,8 @@ public class ExceptionHandlerClass extends ResponseEntityExceptionHandler {
                                     .body(Map.of("timestamp", new Date(),"status", HttpStatus.INTERNAL_SERVER_ERROR,"error", "Database error occurred"));
             };
         }
+
+        log.warn("Data access violation exception {}", ex.getMostSpecificCause().getCause().getMessage());
 
         return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)

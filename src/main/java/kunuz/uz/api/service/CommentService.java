@@ -1,17 +1,22 @@
 package kunuz.uz.api.service;
 
-import jakarta.validation.Valid;
+import kunuz.uz.api.dto.request.CommentFilterDTO;
 import kunuz.uz.api.dto.request.CommentRequestDTO;
-import kunuz.uz.api.dto.response.CommentResponseDTO;
-import kunuz.uz.api.dto.response.CommentResponseShortDTO;
-import kunuz.uz.api.dto.response.ProfileShortDTO;
+import kunuz.uz.api.dto.response.*;
 import kunuz.uz.api.entity.CommentEntity;
+import kunuz.uz.api.enums.Language;
 import kunuz.uz.api.enums.ProfileRole;
 import kunuz.uz.api.mapper.comment.CommentShortMapper;
+import kunuz.uz.api.repository.custom.classes.CommentCustomRepository;
 import kunuz.uz.api.repository.interfaces.CommentRepository;
-import kunuz.uz.api.util.SecurityUtil;
+import kunuz.uz.api.util.LanguageUtil;
+import kunuz.uz.api.util.PaginationUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,19 +32,148 @@ public class CommentService {
     @Autowired
     private CommentRepository repository;
 
+    @Autowired
+    private CommentCustomRepository customRepository;
+
+    @Autowired
+    private AttachService attachService;
+
     @Transactional(rollbackFor = {RuntimeException.class})
     public CommentResponseShortDTO create(CommentRequestDTO dto, Long profileId) {
         CommentEntity entity = new CommentEntity();
         entity.setContent(dto.content());
         entity.setArticleId(dto.articleId());
         entity.setProfileId(profileId);
+        if (dto.replyId() != null) {
+            entity.setReplyId(dto.replyId());
+        }
         repository.save(entity);
         return toResponseDTO(entity);
+    }
+
+    private static CommentResponseShortDTO toResponseDTO(CommentEntity entity) {
+        return new CommentResponseShortDTO(
+                entity.getId(),
+                entity.getCreatedDate(),
+                entity.getUpdatedDate(),
+                entity.getProfileId()
+        );
     }
 
     public List<CommentResponseDTO> getCommentListByArticleId(UUID articleId) {
         List<CommentShortMapper> mappers = repository.findAllByArticleId(articleId);
         return toResponseDTOList(mappers);
+    }
+
+    @Transactional(rollbackFor = {Exception.class})
+    public void update(CommentRequestDTO dto, Long profileId) {
+        int updated = repository.updateComment(dto.content(), dto.articleId(), profileId, dto.commentId(), LocalDateTime.now());
+        if (updated == 0) {
+            log.warn("Comment {} with profile {} was not updated", dto.commentId(), profileId);
+        }
+    }
+
+    @Transactional(rollbackFor = {Exception.class})
+    public void delete(Integer commentId, Long profileId) {
+        int isDeleted = repository.deleteByIdAndProfileId(commentId, profileId, LocalDateTime.now(), ProfileRole.ROLE_ADMIN);
+        if (isDeleted == 0) {
+            log.warn("Comment was not deleted");
+            throw new RuntimeException("Something went wrong. Couldn't delete the comment");
+        }
+    }
+
+    public Page<CommentShortInfo> paging(int page, int size, UUID articleId, Long profileId) {
+        page = PaginationUtil.check(page, size);
+        Language language = LanguageUtil.currentLang();
+        PageRequest request = PageRequest.of(page, size, Sort.by("createdDate").descending());
+        Page<CommentShortMapper> resultPage = repository.findAllByArticleId(articleId, request, language);
+        return new PageImpl<>(toShortList(resultPage.getContent()), resultPage.getPageable(), resultPage.getTotalElements());
+    }
+
+    public Page<CommentFullInfo> filter(int page, int size, CommentFilterDTO dto) {
+        page = PaginationUtil.check(page, size);
+        Page<Object[]> result = customRepository.filter(page, size, dto);
+        return new PageImpl<>(toFullInfoList(result.getContent()), result.getPageable(), result.getTotalElements());
+    }
+
+    public List<CommentResponseDTO> getReplyList(Integer commentId) {
+        List<CommentShortMapper> result = repository.findAllByCommentId(commentId);
+        return toResponseDTOList(result);
+    }
+
+    public List<CommentFullInfo> getCommentListByArticleIdFull(UUID articleId) {
+        List<CommentShortMapper> result = repository.findAllByArticleIdFull(articleId);
+        return toInfoList(result);
+    }
+
+    private List<CommentFullInfo> toInfoList(List<CommentShortMapper> result) {
+        List<CommentFullInfo> list = new LinkedList<>();
+        for (CommentShortMapper commentShortMapper : result) {
+            CommentFullInfo info = toInfo(commentShortMapper);
+            list.add(info);
+        }
+        return list;
+    }
+
+    private CommentFullInfo toInfo(CommentShortMapper mapper) {
+        return new CommentFullInfo(
+                mapper.getId(),
+                mapper.getCreatedDate(),
+                mapper.getUpdatedDate(),
+                new ProfileShortInfo(
+                        mapper.getProfileId(),
+                        mapper.getProfileName(),
+                        mapper.getProfileSurname(),
+                        new AttachResponseDTO(
+                                mapper.getProfilePhotoId(),
+                                attachService.openUrl(mapper.getProfilePhotoId())
+                        )
+                ),
+                mapper.getContent(),
+                new ArticleShortDTO(
+                        mapper.getArticleId(),
+                        mapper.getArticleTitle()
+                ),
+                mapper.getReplyId(),
+                mapper.getVisible(),
+                mapper.getLikeCount(),
+                mapper.getDislikeCount()
+        );
+    }
+
+    private List<CommentFullInfo> toFullInfoList(List<Object[]> content) {
+        List<CommentFullInfo> list = new LinkedList<>();
+        for (Object[] object : content) {
+            CommentFullInfo info = toFullInfo(object);
+            list.add(info);
+        }
+        return list;
+    }
+
+    private CommentFullInfo toFullInfo(Object[] object) {
+        return new CommentFullInfo(
+                (Integer) object[0],
+                (LocalDateTime) object[1],
+                (LocalDateTime) object[2],
+                new ProfileShortInfo(
+                        (Long) object[3],
+                        (String) object[4],
+                        (String) object[5],
+                        new AttachResponseDTO(
+                                (String) object[6],
+                                attachService.openUrl((String) object[6])
+                        )
+                ),
+                (String) object[7],
+                new ArticleShortDTO(
+                        (UUID) object[8],
+                        (String) object[9]
+                ),
+                (Integer) object[10],
+                (Boolean) object[11],
+                (Long) object[12],
+                (Long) object[13]
+        );
     }
 
     private static List<CommentResponseDTO> toResponseDTOList(List<CommentShortMapper> mappers) {
@@ -65,29 +199,31 @@ public class CommentService {
         );
     }
 
-    private static CommentResponseShortDTO toResponseDTO(CommentEntity entity) {
-        return new CommentResponseShortDTO(
-                entity.getId(),
-                entity.getCreatedDate(),
-                entity.getUpdatedDate(),
-                entity.getProfileId()
+
+    private static List<CommentShortInfo> toShortList(List<CommentShortMapper> mappers) {
+        List<CommentShortInfo> result = new LinkedList<>();
+        for (CommentShortMapper mapper : mappers) {
+            result.add(toShortInfo(mapper));
+        }
+        return result;
+    }
+
+    private static CommentShortInfo toShortInfo(CommentShortMapper mapper) {
+        return new CommentShortInfo(
+                mapper.getId(),
+                mapper.getCreatedDate(),
+                mapper.getUpdatedDate(),
+                new ProfileShortDTO(
+                        mapper.getProfileId(),
+                        mapper.getProfileName(),
+                        mapper.getProfileSurname(),
+                        mapper.getProfilePhotoId()),
+                mapper.getContent(),
+                new ArticleShortDTO(
+                        mapper.getArticleId(),
+                        mapper.getArticleTitle()),
+                mapper.getReplyId()
         );
     }
 
-    @Transactional(rollbackFor = {Exception.class})
-    public void update(CommentRequestDTO dto, Long profileId) {
-        int updated = repository.updateComment(dto.content(), dto.articleId(), profileId, dto.commentId(), LocalDateTime.now());
-        if (updated == 0) {
-            log.warn("Comment {} with profile {} was not updated", dto.commentId(), profileId);
-        }
-    }
-
-    @Transactional(rollbackFor = {Exception.class})
-    public void delete(Integer commentId, Long profileId) {
-        int isDeleted = repository.deleteByIdAndProfileId(commentId, profileId, LocalDateTime.now(), ProfileRole.ROLE_ADMIN);
-        if (isDeleted == 0) {
-            log.warn("Comment was not deleted");
-            throw new RuntimeException("Something went wrong. Couldn't delete the comment");
-        }
-    }
 }

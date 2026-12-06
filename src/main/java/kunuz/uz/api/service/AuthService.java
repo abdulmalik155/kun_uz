@@ -80,6 +80,7 @@ public class AuthService {
         profile.setPassword(bCryptPasswordEncoder.encode(dto.getPassword()));
         profile.setVisible(true);
         profile.setStatus(ProfileStatus.NOT_ACTIVE);
+        profile.setPhotoId(dto.getPhotoId());
 
         profileRepository.save(profile);
         // create profile roles

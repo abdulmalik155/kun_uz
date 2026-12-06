@@ -82,7 +82,7 @@ public class AttachService {
         return dto;
     }
 
-    private String openUrl(String fileId) {
+    public String openUrl(String fileId) {
         return "http://localhost:" + port + "/api/v1/attach/open/" + fileId;
     }
 

@@ -6,7 +6,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class RegistrationDTO { // TODO write validation
+public class RegistrationDTO {
     @NotBlank(message = "Name required")
     private String name;
 
@@ -18,4 +18,6 @@ public class RegistrationDTO { // TODO write validation
 
     @NotBlank(message = "password required")
     private String password;
+
+    private String photoId;
 }
