@@ -5680,3 +5680,708 @@ org.hibernate.query.QueryArgumentException: Argument to query parameter has an i
 2026-12-06 17:28:59 INFO  [SpringApplicationShutdownHook] o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
 2026-12-06 17:28:59 INFO  [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
 2026-12-06 17:28:59 INFO  [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2026-12-06 19:41:55 INFO  [main] kunuz.uz.api.KunUzApplication - Starting KunUzApplication using Java 25.0.4.1 with PID 14772 (D:\Spring\kun_uz\KunUz\target\classes started by user in D:\Spring\kun_uz\KunUz)
+2026-12-06 19:41:55 INFO  [main] kunuz.uz.api.KunUzApplication - No active profile set, falling back to 1 default profile: "default"
+2026-12-06 19:41:56 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-06 19:41:56 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-06 19:41:56 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 153 ms. Found 15 JPA repository interfaces.
+2026-12-06 19:41:56 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-06 19:41:56 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2026-12-06 19:41:56 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.ArticleCategoryRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:41:56 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.ArticleLikeRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:41:56 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.ArticleRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:41:56 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.ArticleSectionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:41:56 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.ArticleTagRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:41:56 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.AttachRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:41:56 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.CategoryRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:41:56 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.CommentLikeRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:41:56 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.CommentRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:41:56 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.EmailHistoryRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:41:56 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.ProfileRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:41:56 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.ProfileRoleRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:41:56 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.RegionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:41:56 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.SectionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:41:56 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.TagRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:41:56 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 16 ms. Found 0 Redis repository interfaces.
+2026-12-06 19:41:56 INFO  [main] o.s.boot.tomcat.TomcatWebServer - Tomcat initialized with port 9090 (http)
+2026-12-06 19:41:56 INFO  [main] o.a.catalina.core.StandardService - Starting service [Tomcat]
+2026-12-06 19:41:56 INFO  [main] o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-06 19:41:57 INFO  [main] o.s.b.w.c.s.WebApplicationContextInitializer - Root WebApplicationContext: initialization completed in 1915 ms
+2026-12-06 19:41:57 INFO  [main] org.hibernate.orm.jpa - HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-06 19:41:57 INFO  [main] org.hibernate.orm.core - HHH000001: Hibernate ORM core version 7.4.13.Final
+2026-12-06 19:41:57 INFO  [main] o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-06 19:41:57 INFO  [main] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-12-06 19:41:57 INFO  [main] com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@3af39e7b
+2026-12-06 19:41:57 INFO  [main] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-12-06 19:41:57 INFO  [main] o.hibernate.orm.connections.pooling - HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:5432/kunuz]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 18.4
+	Default catalog/schema: kunuz/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-06 19:41:59 INFO  [main] org.hibernate.orm.core - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-06 19:41:59 DEBUG [main] org.hibernate.SQL - 
+    alter table if exists comment_like 
+       add column visible boolean default true
+2026-12-06 19:41:59 INFO  [main] o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-06 19:41:59 INFO  [main] o.s.d.j.r.q.QueryEnhancerFactories - Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-06 19:41:59 WARN  [main] o.s.b.j.a.JpaBaseConfiguration$JpaWebConfiguration - spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-06 19:42:01 INFO  [main] o.s.s.c.a.a.c.InitializeAuthenticationProviderBeanManagerConfigurer$InitializeAuthenticationProviderManagerConfigurer - Global AuthenticationManager configured with AuthenticationProvider bean with name authenticationProvider
+2026-12-06 19:42:01 WARN  [main] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-12-06 19:42:01 INFO  [main] o.s.boot.tomcat.TomcatWebServer - Tomcat started on port 9090 (http) with context path '/'
+2026-12-06 19:42:01 INFO  [main] kunuz.uz.api.KunUzApplication - Started KunUzApplication in 7.23 seconds (process running for 7.875)
+2026-12-06 19:42:01 INFO  [main] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://localhost:5432/kunuz (PostgreSQL 18.4)
+2026-12-06 19:42:02 INFO  [main] o.f.core.internal.command.DbValidate - Successfully validated 7 migrations (execution time 00:00.021s)
+2026-12-06 19:42:02 INFO  [main] o.f.core.internal.command.DbMigrate - Current version of schema "public": 1.4
+2026-12-06 19:42:02 INFO  [main] o.f.core.internal.command.DbMigrate - Migrating schema "public" to version "1.5 - create or replace procedure comment like"
+2026-12-06 19:42:02 INFO  [main] o.f.core.internal.command.DbMigrate - Successfully applied 1 migration to schema "public", now at version v1.5 (execution time 00:00.195s)
+2026-12-06 19:42:19 INFO  [SpringApplicationShutdownHook] o.s.boot.tomcat.GracefulShutdown - Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-06 19:42:19 INFO  [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown - Graceful shutdown complete
+2026-12-06 19:42:19 INFO  [SpringApplicationShutdownHook] o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-06 19:42:19 INFO  [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2026-12-06 19:42:19 INFO  [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2026-12-06 19:42:21 INFO  [main] kunuz.uz.api.KunUzApplication - Starting KunUzApplication using Java 25.0.4.1 with PID 14232 (D:\Spring\kun_uz\KunUz\target\classes started by user in D:\Spring\kun_uz\KunUz)
+2026-12-06 19:42:21 INFO  [main] kunuz.uz.api.KunUzApplication - No active profile set, falling back to 1 default profile: "default"
+2026-12-06 19:42:22 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-06 19:42:22 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-06 19:42:22 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 131 ms. Found 15 JPA repository interfaces.
+2026-12-06 19:42:22 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-06 19:42:22 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2026-12-06 19:42:22 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.ArticleCategoryRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:42:22 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.ArticleLikeRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:42:22 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.ArticleRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:42:22 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.ArticleSectionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:42:22 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.ArticleTagRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:42:22 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.AttachRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:42:22 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.CategoryRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:42:22 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.CommentLikeRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:42:22 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.CommentRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:42:22 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.EmailHistoryRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:42:22 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.ProfileRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:42:22 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.ProfileRoleRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:42:22 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.RegionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:42:22 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.SectionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:42:22 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.TagRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:42:22 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 12 ms. Found 0 Redis repository interfaces.
+2026-12-06 19:42:23 INFO  [main] o.s.boot.tomcat.TomcatWebServer - Tomcat initialized with port 9090 (http)
+2026-12-06 19:42:23 INFO  [main] o.a.catalina.core.StandardService - Starting service [Tomcat]
+2026-12-06 19:42:23 INFO  [main] o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-06 19:42:23 INFO  [main] o.s.b.w.c.s.WebApplicationContextInitializer - Root WebApplicationContext: initialization completed in 1577 ms
+2026-12-06 19:42:23 INFO  [main] org.hibernate.orm.jpa - HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-06 19:42:23 INFO  [main] org.hibernate.orm.core - HHH000001: Hibernate ORM core version 7.4.13.Final
+2026-12-06 19:42:24 INFO  [main] o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-06 19:42:24 INFO  [main] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-12-06 19:42:24 INFO  [main] com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@7a34c1f6
+2026-12-06 19:42:24 INFO  [main] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-12-06 19:42:24 INFO  [main] o.hibernate.orm.connections.pooling - HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:5432/kunuz]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 18.4
+	Default catalog/schema: kunuz/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-06 19:42:25 INFO  [main] org.hibernate.orm.core - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-06 19:42:25 INFO  [main] o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-06 19:42:25 INFO  [main] o.s.d.j.r.q.QueryEnhancerFactories - Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-06 19:42:25 WARN  [main] o.s.b.j.a.JpaBaseConfiguration$JpaWebConfiguration - spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-06 19:42:26 INFO  [main] o.s.s.c.a.a.c.InitializeAuthenticationProviderBeanManagerConfigurer$InitializeAuthenticationProviderManagerConfigurer - Global AuthenticationManager configured with AuthenticationProvider bean with name authenticationProvider
+2026-12-06 19:42:26 WARN  [main] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-12-06 19:42:27 INFO  [main] o.s.boot.tomcat.TomcatWebServer - Tomcat started on port 9090 (http) with context path '/'
+2026-12-06 19:42:27 INFO  [main] kunuz.uz.api.KunUzApplication - Started KunUzApplication in 6.057 seconds (process running for 6.597)
+2026-12-06 19:42:27 INFO  [main] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://localhost:5432/kunuz (PostgreSQL 18.4)
+2026-12-06 19:42:27 INFO  [main] o.f.core.internal.command.DbValidate - Successfully validated 7 migrations (execution time 00:00.020s)
+2026-12-06 19:42:27 INFO  [main] o.f.core.internal.command.DbMigrate - Current version of schema "public": 1.5
+2026-12-06 19:42:27 INFO  [main] o.f.core.internal.command.DbMigrate - Schema "public" is up to date. No migration necessary.
+2026-12-06 19:43:35 INFO  [SpringApplicationShutdownHook] o.s.boot.tomcat.GracefulShutdown - Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-06 19:43:35 INFO  [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown - Graceful shutdown complete
+2026-12-06 19:43:35 INFO  [SpringApplicationShutdownHook] o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-06 19:43:35 INFO  [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2026-12-06 19:43:35 INFO  [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2026-12-06 19:47:23 INFO  [main] kunuz.uz.api.KunUzApplication - Starting KunUzApplication using Java 25.0.4.1 with PID 7632 (D:\Spring\kun_uz\KunUz\target\classes started by user in D:\Spring\kun_uz\KunUz)
+2026-12-06 19:47:23 INFO  [main] kunuz.uz.api.KunUzApplication - No active profile set, falling back to 1 default profile: "default"
+2026-12-06 19:47:23 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-06 19:47:23 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-06 19:47:24 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 151 ms. Found 15 JPA repository interfaces.
+2026-12-06 19:47:24 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-06 19:47:24 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2026-12-06 19:47:24 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.ArticleCategoryRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:47:24 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.ArticleLikeRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:47:24 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.ArticleRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:47:24 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.ArticleSectionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:47:24 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.ArticleTagRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:47:24 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.AttachRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:47:24 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.CategoryRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:47:24 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.CommentLikeRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:47:24 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.CommentRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:47:24 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.EmailHistoryRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:47:24 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.ProfileRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:47:24 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.ProfileRoleRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:47:24 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.RegionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:47:24 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.SectionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:47:24 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport - Spring Data Redis - Could not safely identify store assignment for repository candidate interface kunuz.uz.api.repository.interfaces.TagRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-06 19:47:24 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 12 ms. Found 0 Redis repository interfaces.
+2026-12-06 19:47:24 INFO  [main] o.s.boot.tomcat.TomcatWebServer - Tomcat initialized with port 9090 (http)
+2026-12-06 19:47:24 INFO  [main] o.a.catalina.core.StandardService - Starting service [Tomcat]
+2026-12-06 19:47:24 INFO  [main] o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-06 19:47:24 INFO  [main] o.s.b.w.c.s.WebApplicationContextInitializer - Root WebApplicationContext: initialization completed in 1775 ms
+2026-12-06 19:47:25 INFO  [main] org.hibernate.orm.jpa - HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-06 19:47:25 INFO  [main] org.hibernate.orm.core - HHH000001: Hibernate ORM core version 7.4.13.Final
+2026-12-06 19:47:25 INFO  [main] o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-06 19:47:25 INFO  [main] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-12-06 19:47:25 INFO  [main] com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@2507a170
+2026-12-06 19:47:25 INFO  [main] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-12-06 19:47:25 INFO  [main] o.hibernate.orm.connections.pooling - HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:5432/kunuz]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 18.4
+	Default catalog/schema: kunuz/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-06 19:47:26 INFO  [main] org.hibernate.orm.core - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-06 19:47:26 INFO  [main] o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-06 19:47:26 INFO  [main] o.s.d.j.r.q.QueryEnhancerFactories - Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-06 19:47:27 WARN  [main] o.s.b.j.a.JpaBaseConfiguration$JpaWebConfiguration - spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-06 19:47:29 INFO  [main] o.s.s.c.a.a.c.InitializeAuthenticationProviderBeanManagerConfigurer$InitializeAuthenticationProviderManagerConfigurer - Global AuthenticationManager configured with AuthenticationProvider bean with name authenticationProvider
+2026-12-06 19:47:29 WARN  [main] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-12-06 19:47:30 INFO  [main] o.s.boot.tomcat.TomcatWebServer - Tomcat started on port 9090 (http) with context path '/'
+2026-12-06 19:47:30 INFO  [main] kunuz.uz.api.KunUzApplication - Started KunUzApplication in 7.482 seconds (process running for 8.14)
+2026-12-06 19:47:30 INFO  [main] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://localhost:5432/kunuz (PostgreSQL 18.4)
+2026-12-06 19:47:30 INFO  [main] o.f.core.internal.command.DbValidate - Successfully validated 7 migrations (execution time 00:00.036s)
+2026-12-06 19:47:30 INFO  [main] o.f.core.internal.command.DbMigrate - Current version of schema "public": 1.5
+2026-12-06 19:47:30 INFO  [main] o.f.core.internal.command.DbMigrate - Schema "public" is up to date. No migration necessary.
+2026-12-06 19:47:50 INFO  [http-nio-9090-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-06 19:47:50 INFO  [http-nio-9090-exec-1] o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2026-12-06 19:47:50 INFO  [http-nio-9090-exec-1] o.s.web.servlet.DispatcherServlet - Completed initialization in 2 ms
+2026-12-06 19:47:51 DEBUG [http-nio-9090-exec-1] org.hibernate.SQL - 
+    select
+        pe1_0.id,
+        pe1_0.admin_id,
+        pe1_0.created_date,
+        pe1_0.name,
+        pe1_0.password,
+        pe1_0.photo_id,
+        rl1_0.profile_id,
+        rl1_0.id,
+        rl1_0.role,
+        pe1_0.status,
+        pe1_0.surname,
+        pe1_0.username,
+        pe1_0.visible 
+    from
+        profile pe1_0 
+    join
+        profile_role rl1_0 
+            on pe1_0.id=rl1_0.profile_id 
+    where
+        pe1_0.username=? 
+        and pe1_0.visible=true
+2026-12-06 19:47:51 TRACE [http-nio-9090-exec-1] org.hibernate.orm.jdbc.bind - binding parameter (1:VARCHAR) <- [951234567]
+2026-12-06 19:49:37 DEBUG [http-nio-9090-exec-4] org.hibernate.SQL - 
+    select
+        pe1_0.id,
+        pe1_0.admin_id,
+        pe1_0.created_date,
+        pe1_0.name,
+        pe1_0.password,
+        pe1_0.photo_id,
+        rl1_0.profile_id,
+        rl1_0.id,
+        rl1_0.role,
+        pe1_0.status,
+        pe1_0.surname,
+        pe1_0.username,
+        pe1_0.visible 
+    from
+        profile pe1_0 
+    join
+        profile_role rl1_0 
+            on pe1_0.id=rl1_0.profile_id 
+    where
+        pe1_0.username=? 
+        and pe1_0.visible=true
+2026-12-06 19:49:37 TRACE [http-nio-9090-exec-4] org.hibernate.orm.jdbc.bind - binding parameter (1:VARCHAR) <- [951234567]
+2026-12-06 19:49:38 DEBUG [http-nio-9090-exec-4] org.hibernate.SQL - 
+    call like_transaction_comment(?, ?, ?)
+2026-12-06 19:49:38 TRACE [http-nio-9090-exec-4] org.hibernate.orm.jdbc.bind - binding parameter (1:BIGINT) <- [182]
+2026-12-06 19:49:38 TRACE [http-nio-9090-exec-4] org.hibernate.orm.jdbc.bind - binding parameter (2:INTEGER) <- [1]
+2026-12-06 19:49:38 TRACE [http-nio-9090-exec-4] org.hibernate.orm.jdbc.bind - binding parameter (3:VARCHAR) <- [DISLIKE]
+2026-12-06 19:49:54 DEBUG [http-nio-9090-exec-7] org.hibernate.SQL - 
+    select
+        pe1_0.id,
+        pe1_0.admin_id,
+        pe1_0.created_date,
+        pe1_0.name,
+        pe1_0.password,
+        pe1_0.photo_id,
+        rl1_0.profile_id,
+        rl1_0.id,
+        rl1_0.role,
+        pe1_0.status,
+        pe1_0.surname,
+        pe1_0.username,
+        pe1_0.visible 
+    from
+        profile pe1_0 
+    join
+        profile_role rl1_0 
+            on pe1_0.id=rl1_0.profile_id 
+    where
+        pe1_0.username=? 
+        and pe1_0.visible=true
+2026-12-06 19:49:54 TRACE [http-nio-9090-exec-7] org.hibernate.orm.jdbc.bind - binding parameter (1:VARCHAR) <- [951234567]
+2026-12-06 19:49:54 DEBUG [http-nio-9090-exec-7] org.hibernate.SQL - 
+    call like_transaction_comment(?, ?, ?)
+2026-12-06 19:49:54 TRACE [http-nio-9090-exec-7] org.hibernate.orm.jdbc.bind - binding parameter (1:BIGINT) <- [182]
+2026-12-06 19:49:54 TRACE [http-nio-9090-exec-7] org.hibernate.orm.jdbc.bind - binding parameter (2:INTEGER) <- [1]
+2026-12-06 19:49:54 TRACE [http-nio-9090-exec-7] org.hibernate.orm.jdbc.bind - binding parameter (3:VARCHAR) <- [DISLIKE]
+2026-12-06 19:50:04 DEBUG [http-nio-9090-exec-10] org.hibernate.SQL - 
+    select
+        pe1_0.id,
+        pe1_0.admin_id,
+        pe1_0.created_date,
+        pe1_0.name,
+        pe1_0.password,
+        pe1_0.photo_id,
+        rl1_0.profile_id,
+        rl1_0.id,
+        rl1_0.role,
+        pe1_0.status,
+        pe1_0.surname,
+        pe1_0.username,
+        pe1_0.visible 
+    from
+        profile pe1_0 
+    join
+        profile_role rl1_0 
+            on pe1_0.id=rl1_0.profile_id 
+    where
+        pe1_0.username=? 
+        and pe1_0.visible=true
+2026-12-06 19:50:04 TRACE [http-nio-9090-exec-10] org.hibernate.orm.jdbc.bind - binding parameter (1:VARCHAR) <- [951234567]
+2026-12-06 19:50:04 DEBUG [http-nio-9090-exec-10] org.hibernate.SQL - 
+    call like_transaction_comment(?, ?, ?)
+2026-12-06 19:50:04 TRACE [http-nio-9090-exec-10] org.hibernate.orm.jdbc.bind - binding parameter (1:BIGINT) <- [182]
+2026-12-06 19:50:04 TRACE [http-nio-9090-exec-10] org.hibernate.orm.jdbc.bind - binding parameter (2:INTEGER) <- [1]
+2026-12-06 19:50:04 TRACE [http-nio-9090-exec-10] org.hibernate.orm.jdbc.bind - binding parameter (3:VARCHAR) <- [LIKE]
+2026-12-06 19:50:25 DEBUG [http-nio-9090-exec-3] org.hibernate.SQL - 
+    select
+        pe1_0.id,
+        pe1_0.admin_id,
+        pe1_0.created_date,
+        pe1_0.name,
+        pe1_0.password,
+        pe1_0.photo_id,
+        rl1_0.profile_id,
+        rl1_0.id,
+        rl1_0.role,
+        pe1_0.status,
+        pe1_0.surname,
+        pe1_0.username,
+        pe1_0.visible 
+    from
+        profile pe1_0 
+    join
+        profile_role rl1_0 
+            on pe1_0.id=rl1_0.profile_id 
+    where
+        pe1_0.username=? 
+        and pe1_0.visible=true
+2026-12-06 19:50:25 TRACE [http-nio-9090-exec-3] org.hibernate.orm.jdbc.bind - binding parameter (1:VARCHAR) <- [951234567]
+2026-12-06 19:50:25 DEBUG [http-nio-9090-exec-3] org.hibernate.SQL - 
+    call like_transaction_comment(?, ?, ?)
+2026-12-06 19:50:25 TRACE [http-nio-9090-exec-3] org.hibernate.orm.jdbc.bind - binding parameter (1:BIGINT) <- [182]
+2026-12-06 19:50:25 TRACE [http-nio-9090-exec-3] org.hibernate.orm.jdbc.bind - binding parameter (2:INTEGER) <- [1]
+2026-12-06 19:50:25 TRACE [http-nio-9090-exec-3] org.hibernate.orm.jdbc.bind - binding parameter (3:VARCHAR) <- [DISLIKE]
+2026-12-06 19:50:33 DEBUG [http-nio-9090-exec-6] org.hibernate.SQL - 
+    select
+        pe1_0.id,
+        pe1_0.admin_id,
+        pe1_0.created_date,
+        pe1_0.name,
+        pe1_0.password,
+        pe1_0.photo_id,
+        rl1_0.profile_id,
+        rl1_0.id,
+        rl1_0.role,
+        pe1_0.status,
+        pe1_0.surname,
+        pe1_0.username,
+        pe1_0.visible 
+    from
+        profile pe1_0 
+    join
+        profile_role rl1_0 
+            on pe1_0.id=rl1_0.profile_id 
+    where
+        pe1_0.username=? 
+        and pe1_0.visible=true
+2026-12-06 19:50:33 TRACE [http-nio-9090-exec-6] org.hibernate.orm.jdbc.bind - binding parameter (1:VARCHAR) <- [951234567]
+2026-12-06 19:50:33 DEBUG [http-nio-9090-exec-6] org.hibernate.SQL - 
+    call like_transaction_comment(?, ?, ?)
+2026-12-06 19:50:33 TRACE [http-nio-9090-exec-6] org.hibernate.orm.jdbc.bind - binding parameter (1:BIGINT) <- [182]
+2026-12-06 19:50:33 TRACE [http-nio-9090-exec-6] org.hibernate.orm.jdbc.bind - binding parameter (2:INTEGER) <- [1]
+2026-12-06 19:50:33 TRACE [http-nio-9090-exec-6] org.hibernate.orm.jdbc.bind - binding parameter (3:VARCHAR) <- [DISLIKE]
+2026-12-06 19:50:45 DEBUG [http-nio-9090-exec-9] org.hibernate.SQL - 
+    select
+        pe1_0.id,
+        pe1_0.admin_id,
+        pe1_0.created_date,
+        pe1_0.name,
+        pe1_0.password,
+        pe1_0.photo_id,
+        rl1_0.profile_id,
+        rl1_0.id,
+        rl1_0.role,
+        pe1_0.status,
+        pe1_0.surname,
+        pe1_0.username,
+        pe1_0.visible 
+    from
+        profile pe1_0 
+    join
+        profile_role rl1_0 
+            on pe1_0.id=rl1_0.profile_id 
+    where
+        pe1_0.username=? 
+        and pe1_0.visible=true
+2026-12-06 19:50:45 TRACE [http-nio-9090-exec-9] org.hibernate.orm.jdbc.bind - binding parameter (1:VARCHAR) <- [951234567]
+2026-12-06 19:50:45 DEBUG [http-nio-9090-exec-9] org.hibernate.SQL - 
+    call like_transaction_comment(?, ?, ?)
+2026-12-06 19:50:45 TRACE [http-nio-9090-exec-9] org.hibernate.orm.jdbc.bind - binding parameter (1:BIGINT) <- [182]
+2026-12-06 19:50:45 TRACE [http-nio-9090-exec-9] org.hibernate.orm.jdbc.bind - binding parameter (2:INTEGER) <- [1]
+2026-12-06 19:50:45 TRACE [http-nio-9090-exec-9] org.hibernate.orm.jdbc.bind - binding parameter (3:VARCHAR) <- [LIKE]
+2026-12-06 19:51:34 DEBUG [http-nio-9090-exec-1] org.hibernate.SQL - 
+    select
+        pe1_0.id,
+        pe1_0.admin_id,
+        pe1_0.created_date,
+        pe1_0.name,
+        pe1_0.password,
+        pe1_0.photo_id,
+        rl1_0.profile_id,
+        rl1_0.id,
+        rl1_0.role,
+        pe1_0.status,
+        pe1_0.surname,
+        pe1_0.username,
+        pe1_0.visible 
+    from
+        profile pe1_0 
+    join
+        profile_role rl1_0 
+            on pe1_0.id=rl1_0.profile_id 
+    where
+        pe1_0.username=? 
+        and pe1_0.visible=true
+2026-12-06 19:51:34 TRACE [http-nio-9090-exec-1] org.hibernate.orm.jdbc.bind - binding parameter (1:VARCHAR) <- [951234567]
+2026-12-06 19:51:34 DEBUG [http-nio-9090-exec-1] org.hibernate.SQL - 
+    call like_transaction_comment(?, ?, ?)
+2026-12-06 19:51:34 TRACE [http-nio-9090-exec-1] org.hibernate.orm.jdbc.bind - binding parameter (1:BIGINT) <- [182]
+2026-12-06 19:51:34 TRACE [http-nio-9090-exec-1] org.hibernate.orm.jdbc.bind - binding parameter (2:INTEGER) <- [1]
+2026-12-06 19:51:34 TRACE [http-nio-9090-exec-1] org.hibernate.orm.jdbc.bind - binding parameter (3:VARCHAR) <- [LIKE]
+2026-12-06 19:51:43 DEBUG [http-nio-9090-exec-5] org.hibernate.SQL - 
+    select
+        pe1_0.id,
+        pe1_0.admin_id,
+        pe1_0.created_date,
+        pe1_0.name,
+        pe1_0.password,
+        pe1_0.photo_id,
+        rl1_0.profile_id,
+        rl1_0.id,
+        rl1_0.role,
+        pe1_0.status,
+        pe1_0.surname,
+        pe1_0.username,
+        pe1_0.visible 
+    from
+        profile pe1_0 
+    join
+        profile_role rl1_0 
+            on pe1_0.id=rl1_0.profile_id 
+    where
+        pe1_0.username=? 
+        and pe1_0.visible=true
+2026-12-06 19:51:43 TRACE [http-nio-9090-exec-5] org.hibernate.orm.jdbc.bind - binding parameter (1:VARCHAR) <- [951234567]
+2026-12-06 19:51:43 DEBUG [http-nio-9090-exec-5] org.hibernate.SQL - 
+    call like_transaction_comment(?, ?, ?)
+2026-12-06 19:51:43 TRACE [http-nio-9090-exec-5] org.hibernate.orm.jdbc.bind - binding parameter (1:BIGINT) <- [182]
+2026-12-06 19:51:43 TRACE [http-nio-9090-exec-5] org.hibernate.orm.jdbc.bind - binding parameter (2:INTEGER) <- [1]
+2026-12-06 19:51:43 TRACE [http-nio-9090-exec-5] org.hibernate.orm.jdbc.bind - binding parameter (3:VARCHAR) <- [DISLIKE]
+2026-12-06 19:51:55 DEBUG [http-nio-9090-exec-8] org.hibernate.SQL - 
+    select
+        pe1_0.id,
+        pe1_0.admin_id,
+        pe1_0.created_date,
+        pe1_0.name,
+        pe1_0.password,
+        pe1_0.photo_id,
+        rl1_0.profile_id,
+        rl1_0.id,
+        rl1_0.role,
+        pe1_0.status,
+        pe1_0.surname,
+        pe1_0.username,
+        pe1_0.visible 
+    from
+        profile pe1_0 
+    join
+        profile_role rl1_0 
+            on pe1_0.id=rl1_0.profile_id 
+    where
+        pe1_0.username=? 
+        and pe1_0.visible=true
+2026-12-06 19:51:55 TRACE [http-nio-9090-exec-8] org.hibernate.orm.jdbc.bind - binding parameter (1:VARCHAR) <- [951234567]
+2026-12-06 19:51:55 DEBUG [http-nio-9090-exec-8] org.hibernate.SQL - 
+    call like_transaction_comment(?, ?, ?)
+2026-12-06 19:51:55 TRACE [http-nio-9090-exec-8] org.hibernate.orm.jdbc.bind - binding parameter (1:BIGINT) <- [182]
+2026-12-06 19:51:55 TRACE [http-nio-9090-exec-8] org.hibernate.orm.jdbc.bind - binding parameter (2:INTEGER) <- [1]
+2026-12-06 19:51:55 TRACE [http-nio-9090-exec-8] org.hibernate.orm.jdbc.bind - binding parameter (3:VARCHAR) <- [LIKE]
+2026-12-06 19:52:41 DEBUG [http-nio-9090-exec-7] org.hibernate.SQL - 
+    select
+        pe1_0.id,
+        pe1_0.admin_id,
+        pe1_0.created_date,
+        pe1_0.name,
+        pe1_0.password,
+        pe1_0.photo_id,
+        rl1_0.profile_id,
+        rl1_0.id,
+        rl1_0.role,
+        pe1_0.status,
+        pe1_0.surname,
+        pe1_0.username,
+        pe1_0.visible 
+    from
+        profile pe1_0 
+    join
+        profile_role rl1_0 
+            on pe1_0.id=rl1_0.profile_id 
+    where
+        pe1_0.username=? 
+        and pe1_0.visible=true
+2026-12-06 19:52:41 TRACE [http-nio-9090-exec-7] org.hibernate.orm.jdbc.bind - binding parameter (1:VARCHAR) <- [adminbek]
+2026-12-06 19:52:41 DEBUG [http-nio-9090-exec-7] org.hibernate.SQL - 
+    call like_transaction_comment(?, ?, ?)
+2026-12-06 19:52:41 TRACE [http-nio-9090-exec-7] org.hibernate.orm.jdbc.bind - binding parameter (1:BIGINT) <- [752]
+2026-12-06 19:52:41 TRACE [http-nio-9090-exec-7] org.hibernate.orm.jdbc.bind - binding parameter (2:INTEGER) <- [1]
+2026-12-06 19:52:41 TRACE [http-nio-9090-exec-7] org.hibernate.orm.jdbc.bind - binding parameter (3:VARCHAR) <- [LIKE]
+2026-12-06 19:53:04 DEBUG [http-nio-9090-exec-10] org.hibernate.SQL - 
+    select
+        pe1_0.id,
+        pe1_0.admin_id,
+        pe1_0.created_date,
+        pe1_0.name,
+        pe1_0.password,
+        pe1_0.photo_id,
+        rl1_0.profile_id,
+        rl1_0.id,
+        rl1_0.role,
+        pe1_0.status,
+        pe1_0.surname,
+        pe1_0.username,
+        pe1_0.visible 
+    from
+        profile pe1_0 
+    join
+        profile_role rl1_0 
+            on pe1_0.id=rl1_0.profile_id 
+    where
+        pe1_0.username=? 
+        and pe1_0.visible=true
+2026-12-06 19:53:04 TRACE [http-nio-9090-exec-10] org.hibernate.orm.jdbc.bind - binding parameter (1:VARCHAR) <- [adminbek]
+2026-12-06 19:53:04 DEBUG [http-nio-9090-exec-10] org.hibernate.SQL - 
+    call like_transaction_comment(?, ?, ?)
+2026-12-06 19:53:04 TRACE [http-nio-9090-exec-10] org.hibernate.orm.jdbc.bind - binding parameter (1:BIGINT) <- [752]
+2026-12-06 19:53:04 TRACE [http-nio-9090-exec-10] org.hibernate.orm.jdbc.bind - binding parameter (2:INTEGER) <- [1]
+2026-12-06 19:53:04 TRACE [http-nio-9090-exec-10] org.hibernate.orm.jdbc.bind - binding parameter (3:VARCHAR) <- [DISLIKE]
+2026-12-06 19:53:34 DEBUG [http-nio-9090-exec-1] org.hibernate.SQL - 
+    select
+        pe1_0.id,
+        pe1_0.admin_id,
+        pe1_0.created_date,
+        pe1_0.name,
+        pe1_0.password,
+        pe1_0.photo_id,
+        rl1_0.profile_id,
+        rl1_0.id,
+        rl1_0.role,
+        pe1_0.status,
+        pe1_0.surname,
+        pe1_0.username,
+        pe1_0.visible 
+    from
+        profile pe1_0 
+    join
+        profile_role rl1_0 
+            on pe1_0.id=rl1_0.profile_id 
+    where
+        pe1_0.username=? 
+        and pe1_0.visible=true
+2026-12-06 19:53:34 TRACE [http-nio-9090-exec-1] org.hibernate.orm.jdbc.bind - binding parameter (1:VARCHAR) <- [971234567]
+2026-12-06 19:56:14 DEBUG [http-nio-9090-exec-6] org.hibernate.SQL - 
+    select
+        pe1_0.id,
+        pe1_0.admin_id,
+        pe1_0.created_date,
+        pe1_0.name,
+        pe1_0.password,
+        pe1_0.photo_id,
+        rl1_0.profile_id,
+        rl1_0.id,
+        rl1_0.role,
+        pe1_0.status,
+        pe1_0.surname,
+        pe1_0.username,
+        pe1_0.visible 
+    from
+        profile pe1_0 
+    join
+        profile_role rl1_0 
+            on pe1_0.id=rl1_0.profile_id 
+    where
+        pe1_0.username=? 
+        and pe1_0.visible=true
+2026-12-06 19:56:14 TRACE [http-nio-9090-exec-6] org.hibernate.orm.jdbc.bind - binding parameter (1:VARCHAR) <- [971234567]
+2026-12-06 19:56:14 DEBUG [http-nio-9090-exec-6] org.hibernate.SQL - 
+    call like_transaction_comment(?, ?, ?)
+2026-12-06 19:56:14 TRACE [http-nio-9090-exec-6] org.hibernate.orm.jdbc.bind - binding parameter (1:BIGINT) <- [172]
+2026-12-06 19:56:14 TRACE [http-nio-9090-exec-6] org.hibernate.orm.jdbc.bind - binding parameter (2:INTEGER) <- [1]
+2026-12-06 19:56:14 TRACE [http-nio-9090-exec-6] org.hibernate.orm.jdbc.bind - binding parameter (3:VARCHAR) <- [LIKE]
+2026-12-06 19:56:29 DEBUG [http-nio-9090-exec-8] org.hibernate.SQL - 
+    select
+        pe1_0.id,
+        pe1_0.admin_id,
+        pe1_0.created_date,
+        pe1_0.name,
+        pe1_0.password,
+        pe1_0.photo_id,
+        rl1_0.profile_id,
+        rl1_0.id,
+        rl1_0.role,
+        pe1_0.status,
+        pe1_0.surname,
+        pe1_0.username,
+        pe1_0.visible 
+    from
+        profile pe1_0 
+    join
+        profile_role rl1_0 
+            on pe1_0.id=rl1_0.profile_id 
+    where
+        pe1_0.username=? 
+        and pe1_0.visible=true
+2026-12-06 19:56:29 TRACE [http-nio-9090-exec-8] org.hibernate.orm.jdbc.bind - binding parameter (1:VARCHAR) <- [971234567]
+2026-12-06 19:56:29 DEBUG [http-nio-9090-exec-8] org.hibernate.SQL - 
+    call like_transaction_comment(?, ?, ?)
+2026-12-06 19:56:29 TRACE [http-nio-9090-exec-8] org.hibernate.orm.jdbc.bind - binding parameter (1:BIGINT) <- [172]
+2026-12-06 19:56:29 TRACE [http-nio-9090-exec-8] org.hibernate.orm.jdbc.bind - binding parameter (2:INTEGER) <- [1]
+2026-12-06 19:56:29 TRACE [http-nio-9090-exec-8] org.hibernate.orm.jdbc.bind - binding parameter (3:VARCHAR) <- [LIKE]
+2026-12-06 19:56:39 DEBUG [http-nio-9090-exec-3] org.hibernate.SQL - 
+    select
+        pe1_0.id,
+        pe1_0.admin_id,
+        pe1_0.created_date,
+        pe1_0.name,
+        pe1_0.password,
+        pe1_0.photo_id,
+        rl1_0.profile_id,
+        rl1_0.id,
+        rl1_0.role,
+        pe1_0.status,
+        pe1_0.surname,
+        pe1_0.username,
+        pe1_0.visible 
+    from
+        profile pe1_0 
+    join
+        profile_role rl1_0 
+            on pe1_0.id=rl1_0.profile_id 
+    where
+        pe1_0.username=? 
+        and pe1_0.visible=true
+2026-12-06 19:56:39 TRACE [http-nio-9090-exec-3] org.hibernate.orm.jdbc.bind - binding parameter (1:VARCHAR) <- [971234567]
+2026-12-06 19:56:39 DEBUG [http-nio-9090-exec-3] org.hibernate.SQL - 
+    call like_transaction_comment(?, ?, ?)
+2026-12-06 19:56:39 TRACE [http-nio-9090-exec-3] org.hibernate.orm.jdbc.bind - binding parameter (1:BIGINT) <- [172]
+2026-12-06 19:56:39 TRACE [http-nio-9090-exec-3] org.hibernate.orm.jdbc.bind - binding parameter (2:INTEGER) <- [1]
+2026-12-06 19:56:39 TRACE [http-nio-9090-exec-3] org.hibernate.orm.jdbc.bind - binding parameter (3:VARCHAR) <- [LIKE]
+2026-12-06 19:56:47 DEBUG [http-nio-9090-exec-5] org.hibernate.SQL - 
+    select
+        pe1_0.id,
+        pe1_0.admin_id,
+        pe1_0.created_date,
+        pe1_0.name,
+        pe1_0.password,
+        pe1_0.photo_id,
+        rl1_0.profile_id,
+        rl1_0.id,
+        rl1_0.role,
+        pe1_0.status,
+        pe1_0.surname,
+        pe1_0.username,
+        pe1_0.visible 
+    from
+        profile pe1_0 
+    join
+        profile_role rl1_0 
+            on pe1_0.id=rl1_0.profile_id 
+    where
+        pe1_0.username=? 
+        and pe1_0.visible=true
+2026-12-06 19:56:47 TRACE [http-nio-9090-exec-5] org.hibernate.orm.jdbc.bind - binding parameter (1:VARCHAR) <- [971234567]
+2026-12-06 19:56:47 DEBUG [http-nio-9090-exec-5] org.hibernate.SQL - 
+    call like_transaction_comment(?, ?, ?)
+2026-12-06 19:56:47 TRACE [http-nio-9090-exec-5] org.hibernate.orm.jdbc.bind - binding parameter (1:BIGINT) <- [172]
+2026-12-06 19:56:47 TRACE [http-nio-9090-exec-5] org.hibernate.orm.jdbc.bind - binding parameter (2:INTEGER) <- [1]
+2026-12-06 19:56:47 TRACE [http-nio-9090-exec-5] org.hibernate.orm.jdbc.bind - binding parameter (3:VARCHAR) <- [DISLIKE]
+2026-12-06 19:56:59 DEBUG [http-nio-9090-exec-9] org.hibernate.SQL - 
+    select
+        pe1_0.id,
+        pe1_0.admin_id,
+        pe1_0.created_date,
+        pe1_0.name,
+        pe1_0.password,
+        pe1_0.photo_id,
+        rl1_0.profile_id,
+        rl1_0.id,
+        rl1_0.role,
+        pe1_0.status,
+        pe1_0.surname,
+        pe1_0.username,
+        pe1_0.visible 
+    from
+        profile pe1_0 
+    join
+        profile_role rl1_0 
+            on pe1_0.id=rl1_0.profile_id 
+    where
+        pe1_0.username=? 
+        and pe1_0.visible=true
+2026-12-06 19:56:59 TRACE [http-nio-9090-exec-9] org.hibernate.orm.jdbc.bind - binding parameter (1:VARCHAR) <- [971234567]
+2026-12-06 19:56:59 DEBUG [http-nio-9090-exec-9] org.hibernate.SQL - 
+    call like_transaction_comment(?, ?, ?)
+2026-12-06 19:56:59 TRACE [http-nio-9090-exec-9] org.hibernate.orm.jdbc.bind - binding parameter (1:BIGINT) <- [172]
+2026-12-06 19:56:59 TRACE [http-nio-9090-exec-9] org.hibernate.orm.jdbc.bind - binding parameter (2:INTEGER) <- [1]
+2026-12-06 19:56:59 TRACE [http-nio-9090-exec-9] org.hibernate.orm.jdbc.bind - binding parameter (3:VARCHAR) <- [LIKE]
+2026-12-06 19:58:06 INFO  [SpringApplicationShutdownHook] o.s.boot.tomcat.GracefulShutdown - Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-06 19:58:06 INFO  [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown - Graceful shutdown complete
+2026-12-06 19:58:06 INFO  [SpringApplicationShutdownHook] o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-06 19:58:06 INFO  [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2026-12-06 19:58:06 INFO  [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.

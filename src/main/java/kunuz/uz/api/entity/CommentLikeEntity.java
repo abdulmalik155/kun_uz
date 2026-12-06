@@ -37,7 +37,10 @@ public class CommentLikeEntity {
     @Column(name = "created_date")
     private LocalDateTime createdDate;
 
-    @Column(name = "emotion")
+    @Column(name = "emotion", nullable = false)
     @Enumerated(EnumType.STRING)
     private EmotionEnum emotion;
+
+    @Column(name = "visible", columnDefinition = "boolean default true")
+    private Boolean visible = Boolean.TRUE;
 }

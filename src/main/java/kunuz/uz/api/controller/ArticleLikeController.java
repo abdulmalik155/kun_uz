@@ -15,7 +15,7 @@ public class ArticleLikeController {
     @Autowired
     private ArticleLikeService service;
 
-    @PostMapping("/like/{id}")
+    @PostMapping("/{id}")
     public ResponseEntity<?> likeTransaction(@PathVariable("id")UUID articleId,
                                              @RequestParam("emotion") EmotionEnum emotion){
         service.likeTransaction(articleId, emotion);

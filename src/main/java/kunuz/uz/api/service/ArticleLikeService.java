@@ -13,11 +13,11 @@ import java.util.UUID;
 public class ArticleLikeService {
 
     @Autowired
-    private ArticleLikeRepository articleLikeRepository;
+    private ArticleLikeRepository repository;
 
     @Transactional(rollbackOn = {RuntimeException.class})
     public void likeTransaction(UUID articleId, EmotionEnum emotionEnum) {
         Long currentUserId = SecurityUtil.currentUserId();
-        articleLikeRepository.likeTransaction(currentUserId, articleId, emotionEnum.name());
+        repository.likeTransaction(currentUserId, articleId, emotionEnum.name());
     }
 }
