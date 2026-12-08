@@ -48,7 +48,7 @@ public class EmailSendingService {
                 "\n" +
                 "</body>\n" +
                 "</html>";
-        // TODO make toAccount adn smsCode encoded using jwt and send it
+        // TODO make toAccount and smsCode encoded using jwt and send it
         body = String.format(body, smsCode);
         // send
         MessageDTO messageDTO = new MessageDTO();

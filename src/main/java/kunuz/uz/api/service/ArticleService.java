@@ -21,9 +21,9 @@ import kunuz.uz.api.util.ArticleUtil;
 import kunuz.uz.api.util.LanguageUtil;
 import kunuz.uz.api.util.PaginationUtil;
 import kunuz.uz.api.util.SecurityUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Profile;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -40,6 +40,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Service
+@Slf4j
 public class ArticleService {
 
     @Autowired
@@ -64,99 +65,128 @@ public class ArticleService {
     private RedisService redisService;
 
     @Autowired
-    private RegionService regionService;
-
-    @Autowired
-    private ProfileService profileService;
-
-    @Autowired
     private ArticleCustomRepository customRepository;
 
     @Transactional(rollbackFor = {RuntimeException.class})
     public ArticleResponseDTO create(ArticleRequestDTO dto) {
         Long moderatorId = SecurityUtil.currentUserId();
+        if (moderatorId == null) {
+            log.warn("Unauthorized moderator with id:{} is calling create method of article api", moderatorId);
+            throw new UnauthorizedProfileException("Unauthorized profile");
+        }
+        log.debug("Create method is being used by:{}", moderatorId);
         ArticleEntity newArticle = util.toEntity(dto, new ArticleEntity());
         Language language = LanguageUtil.currentLang();
         newArticle.setLanguage(language);
         newArticle.setModeratorId(moderatorId);
         repository.save(newArticle);
+        log.debug("Created article with id:{} by moderator with id:{} update details:{}", newArticle.getId(), moderatorId, dto);
         categoryService.create(newArticle.getId(), dto.getCategoryList());
+        log.debug("Saved categories:{} for article with id:{} by moderator with id:{}", dto.getCategoryList(), newArticle.getId(), moderatorId);
         sectionService.create(newArticle.getId(), dto.getSectionList());
+        log.debug("Saved sections:{} for article with id:{} by moderator with id:{}", dto.getSectionList(), newArticle.getId(), moderatorId);
         tagService.create(newArticle.getId(), dto.getTagList());
+        log.debug("Saved tags:{} for article with id:{} by moderator with id:{}", dto.getTagList(), newArticle.getId(), moderatorId);
         ArticleResponseDTO response = util.toDto(newArticle);
+        log.info("Article with id:{} is fully created", newArticle.getId());
         return response;
     }
 
     @Transactional(rollbackFor = {RuntimeException.class})
     public ArticleResponseDTO update(UUID articleId, ArticleRequestDTO dto) {
         ArticleEntity existing = getOrThrow(articleId);
-        Long profileId = SecurityUtil.currentUserId();
-        if (!existing.getModeratorId().equals(profileId)) {
-            throw new UnauthorizedProfileException("Unauthorized moderator");
+        Long moderatorId = SecurityUtil.currentUserId();
+        if (!existing.getModeratorId().equals(moderatorId)) {
+            log.warn("Unauthorized moderator with id:{} is calling update method of article api", moderatorId);
+            throw new UnauthorizedProfileException("Unauthorized profile");
         }
         ArticleEntity updated = util.toEntity(dto, existing);
-        updated.setUpdatedBy(profileId);
+        updated.setUpdatedBy(moderatorId);
         updated.setUpdatedDate(LocalDateTime.now());
         ArticleEntity saved = repository.save(updated);
+        log.debug("Updated article with id:{} is updated by profile with id:{} update details:{}", saved.getId(), moderatorId, dto);
         categoryService.merge(articleId, dto.getCategoryList());
+        log.debug("Updated categories:{} for article with id:{} by moderator with id:{}", dto.getCategoryList(), existing.getId(), moderatorId);
         sectionService.merge(articleId, dto.getSectionList());
+        log.debug("Updated sections:{} for article with id:{} by moderator with id:{}", dto.getSectionList(), existing.getId(), moderatorId);
         tagService.merge(articleId, dto.getTagList());
+        log.debug("Updated tags:{} for article with id:{} by moderator with id:{}", dto.getTagList(), existing.getId(), moderatorId);
         ArticleResponseDTO response = util.toDto(saved);
+        log.info("Article with id:{} is fully updated", existing.getId());
         return response;
     }
 
 
     public ArticleEntity getOrThrow(UUID id) {
-        return repository.findByIdVisibleTrue(id)
-                .orElseThrow(
-                        () -> new ArticleNotFoundException("Article not found")
-                );
+        Optional<ArticleEntity> optional = repository.findByIdVisibleTrue(id);
+        if (optional.isEmpty()) {
+            log.warn("Article with id:{} is not found", id);
+            throw new ArticleNotFoundException("Article not found");
+        }
+        return optional.get();
     }
 
     @Transactional(rollbackFor = {RuntimeException.class})
-    public String delete(UUID articleId) {
-        //gotta save who deleted the article
-        //and
-        Long articleModeratorId = getOrThrow(articleId).getModeratorId();
-        if (!articleModeratorId.equals(SecurityUtil.currentUserId()))
-            throw new UnauthorizedProfileException("Unauthorized moderator");
-        repository.updateVisibleById(articleId, articleModeratorId, LocalDateTime.now());
-        return "Successfully deleted";
+    public void delete(UUID articleId) {
+        log.debug("Delete method of article api for article with id:{} is started", articleId);
+        ArticleEntity entity = getOrThrow(articleId);
+        Long moderatorId = entity.getModeratorId();
+        Long publisherId = entity.getPublisherId();
+        Long currentProfileId = SecurityUtil.currentUserId();
+        if (currentProfileId == null) {
+            log.warn("Unauthorized user with id:{} is calling delete method of article api", currentProfileId);
+            throw new UnauthorizedProfileException("Unauthorized profile");
+        }
+        if (!moderatorId.equals(currentProfileId)) {
+            if (!publisherId.equals(currentProfileId)) {
+                log.warn("Unauthorized user with id:{} is calling delete method of article api", currentProfileId);
+                throw new UnauthorizedProfileException("Unauthorized profile");
+            }
+        }
+        repository.updateVisibleById(articleId, currentProfileId, LocalDateTime.now());
+        log.info("Article with id:{} is deleted(visible=false) by moderator with id:{}", articleId, currentProfileId);
     }
 
 
     @Transactional(rollbackFor = {RuntimeException.class})
     public void changeStatusById(UUID articleId, ArticleStatus status) {
+        log.debug("changeStatusById() method of article api for article with id:{} is started", articleId);
         Optional<ArticleShortMapper> optional = repository.findByIdAndVisibleTrue(articleId);
-        if(optional.isEmpty()){
+        if (optional.isEmpty()) {
+            log.warn("Article with id:{} not found", articleId);
             throw new ArticleNotFoundException("Article not found");
         }
         ArticleShortMapper existing = optional.get();
         Long publisherId = SecurityUtil.currentUserId();
-//status,moderatorId, publisherId,publishedDate,
 
         List<ProfileRole> rolesOfPublisher = roleService.getAllByProfileId(publisherId);
-        if(rolesOfPublisher.isEmpty()){
-            throw new UnauthorizedProfileException("This profile does not have publisher id");
+        if (rolesOfPublisher.isEmpty()) {
+            log.warn("Unauthorized user with id:{} is calling changeStatusById() method of article api", publisherId);
+            throw new UnauthorizedProfileException("Unauthorized profile");
         }
         boolean hasPublisherRole = rolesOfPublisher.contains(ProfileRole.ROLE_PUBLISHER);
         if (existing.getPublisherId() != null && !existing.getPublisherId().equals(publisherId) && hasPublisherRole) {
+            log.warn("Publisher with id:{} is not the publisher of article with id:{}", publisherId, articleId);
             throw new IllegalArgumentException("Only the one who published it can change it's status");
         }
         if (existing.getModeratorId().equals(publisherId) && !hasPublisherRole) {
-            throw new IllegalArgumentException("Even if moderator also has publisher role he/she can't publish it at the same time");
+            log.warn("Moderator with id:{} can't publish the article because he/she is a moderator", publisherId);
+            throw new IllegalArgumentException("Not allowed to publish the article");
         }
         if (existing.getPublishedDate() == null && status.equals(ArticleStatus.NOT_PUBLISHED)) {
+            log.warn("Publisher with id:{} trying to unpublish not published article with id:{}", publisherId, articleId);
             throw new IllegalArgumentException("It's already in not published status(it was not published at all)");
         }
         if (status.equals(ArticleStatus.PUBLISHED) && (existing.getPublishedDate() != null && existing.getStatus().equals(status))) {
-            throw new IllegalArgumentException("Kallavaram! it's already published");
+            log.warn("Publisher with id:{} trying to publish already published article with id:{}", publisherId, articleId);
+            throw new IllegalArgumentException("Article is already published");
         }
         if (status.equals(ArticleStatus.PUBLISHED) && (existing.getPublishedDate() == null || existing.getStatus().equals(ArticleStatus.NOT_PUBLISHED))) {
             repository.updateStatusById(status, publisherId, LocalDateTime.now(), articleId);
-        }else{
+        } else {
             repository.updateStatusById(status, publisherId, null, articleId);
         }
+        log.info("Status of article with id:{} is changed to:{} by publisher with id:{}", articleId, status.name(), publisherId);
     }
 
     public Page<ArticleShortInfo> getBySectionId(int page, int size, Integer sectionId) {
@@ -273,6 +303,7 @@ public class ArticleService {
 
     @Transactional(rollbackFor = {RuntimeException.class})
     public void incrementViewIfUnique(UUID articleId, String clientIp) {
+        log.debug("incrementViewIfUnique() method of article api for article with id:{} and clientIp:{} is started", articleId, clientIp);
         String key = "article:view:" + articleId + ":" + clientIp;
         try {
             boolean saved = redisService.saveIfAbsent(key, LocalDateTime.now().toString(), Duration.ofHours(24));
@@ -280,37 +311,45 @@ public class ArticleService {
                 return;
             }
         } catch (RedisConnectionFailureException e) {
-            e.printStackTrace();
-            System.out.println("Iye exceptionku bu incrementViewIfUnique : RedisConnectionFailureException");
-            throw new RuntimeException("Something went wrong :(", e);
+            log.error("Failed to check/save unique view key in Redis for articleId={}, skipping view increment. Reason:{}",articleId, e.getMessage());
+            return;
         }
 
         int updated = repository.increaseViewCount(articleId);
         if (updated == 0) {
-            redisService.delete(key);
+            try{
+                redisService.delete(key);
+            }catch (Exception e){
+                log.warn("Failed to rollback Redis view key={} after articleId={} was not found", key, articleId, e);
+            }
         }
     }
 
     @Transactional(rollbackFor = {RuntimeException.class})
     public void incrementShareCount(UUID articleId, String clientIp) {
+        log.debug("incrementShaerCount() method of article api for article with id:{} anc clientIp:{} is started", articleId, clientIp);
         String key = "article:share:" + articleId + ":" + clientIp;
 
         try {
             String sharedCountStr = redisService.get(key);
             if (sharedCountStr != null) {
                 if (Long.parseLong(sharedCountStr) == 5) {
+                    log.warn("Client with ip:{} made too many requests to share the article with id:{}", clientIp, articleId);
                     throw new TooManyRequestException("Sharing is temporarily not allowed");
                 }
             }
             redisService.increment(key, Duration.ofHours(1));
         } catch (RedisConnectionFailureException e) {
-            e.printStackTrace();
-            System.out.println("Iye exceptionku bu incrementShareCount : RedisConnectionFailureException");
-            throw new RuntimeException("Something went wrong :(", e);
+            log.error("Failed to check/save share key in Redis for articleId={}, skipping sharing. Reason:{}",articleId, e.getMessage());
+            return;
         }
         int updated = repository.increaseShareCount(articleId);
         if (updated == 0) {
-            redisService.delete(key);
+            try{
+                redisService.delete(key);
+            }catch (Exception e){
+                log.warn("Failed to rollback Redis view key={} after articleId={} was not found", key, articleId, e);
+            }
         }
     }
 

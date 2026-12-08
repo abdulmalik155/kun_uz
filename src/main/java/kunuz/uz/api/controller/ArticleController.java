@@ -12,6 +12,7 @@ import kunuz.uz.api.dto.response.ArticleShortInfo;
 import kunuz.uz.api.enums.ArticleStatus;
 import kunuz.uz.api.service.ArticleService;
 import kunuz.uz.api.util.HttpRequestUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
@@ -24,6 +25,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping(value = "/api/v1/article")
+@Slf4j
 public class ArticleController {
 
     @Autowired
@@ -31,7 +33,9 @@ public class ArticleController {
 
     @PostMapping(value = "/create")
     public ResponseEntity<ArticleResponseDTO> create(@RequestBody ArticleRequestDTO dto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(dto));
+        ArticleResponseDTO responseDTO = service.create(dto);
+        log.info("Response dto:{} returned", responseDTO);
+        return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
     }
 
     @PutMapping(value = "/update/{id}")
@@ -42,7 +46,8 @@ public class ArticleController {
 
     @DeleteMapping(value = "/delete/{id}")
     public ResponseEntity<?> delete(@PathVariable("id") UUID id) {
-        return ResponseEntity.status(HttpStatus.NO_CONTENT).body(service.delete(id));
+        service.delete(id);
+        return ResponseEntity.ok().build();
     }
 
     @PutMapping(value = "/status/{id}")

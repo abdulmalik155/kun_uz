@@ -5,8 +5,11 @@ import kunuz.uz.api.dto.response.AttachResponseDTO;
 import kunuz.uz.api.entity.AttachEntity;
 import kunuz.uz.api.exceptions.AttachFileNotFoundException;
 import kunuz.uz.api.exceptions.EmptyFileException;
+import kunuz.uz.api.exceptions.UnauthorizedProfileException;
 import kunuz.uz.api.repository.interfaces.AttachRepository;
 import kunuz.uz.api.util.PaginationUtil;
+import kunuz.uz.api.util.SecurityUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -30,6 +33,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 @Service
+@Slf4j
 public class AttachService {
 
     @Autowired
@@ -70,7 +74,9 @@ public class AttachService {
             entity.setCreatorId(creatorId);
             entity.setExtension(extension);
             repository.save(entity);
-            return toDTO(entity);
+            AttachResponseDTO dto = toDTO(entity);
+            log.info("attach media is created with id:{}", dto.id());
+            return dto;
         } catch (IOException ex) {
             ex.printStackTrace();
             throw new RuntimeException();
@@ -137,14 +143,16 @@ public class AttachService {
                 throw new RuntimeException("Could not read the file!");
             }
         } catch (MalformedURLException e) {
-            e.printStackTrace();
-            throw new RuntimeException("Could not read the file!");
+            throw new RuntimeException("Could not read the file!", e);
         }
     }
 
     @Transactional(rollbackOn = {Exception.class, RuntimeException.class})
-    public boolean delete(String id) {
+    public void delete(String id, Long creatorId) {
         AttachEntity entity = getOrThrow(id);
+        if(!entity.getCreatorId().equals(creatorId)){
+            throw new RuntimeException(String.format("Profile with id:%s isn't the owner of the media with id: %s", creatorId, id));
+        }
         repository.delete(entity);
         File file = new File(getPath(entity));
         boolean isDeleted = false;
@@ -152,9 +160,9 @@ public class AttachService {
             isDeleted = file.delete();
         }
         if (!isDeleted) {
-            throw new RuntimeException("Something went wrong");
+            throw new RuntimeException(String.format("Media with id:%s isn't deleted, profile id:%s",id, creatorId));
         }
-        return isDeleted;
+        log.info("Attach media with id:{} is deleted by profile id:{}", id, creatorId);
     }
 
     public PageImpl<AttachResponseDTO> getAll(int page, int size) {

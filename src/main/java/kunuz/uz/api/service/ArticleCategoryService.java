@@ -1,17 +1,16 @@
 package kunuz.uz.api.service;
 
 import kunuz.uz.api.dto.response.CategoryResponseDTO;
-import kunuz.uz.api.dto.response.CategoryShortDTO;
 import kunuz.uz.api.entity.ArticleCategoryEntity;
 import kunuz.uz.api.entity.CategoryEntity;
-import kunuz.uz.api.enums.Language;
-import kunuz.uz.api.mapper.category.CategoryShort;
 import kunuz.uz.api.repository.interfaces.ArticleCategoryRepository;
 import kunuz.uz.api.util.CategoryUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.*;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.UUID;
 
 @Service
 public class ArticleCategoryService {
@@ -53,10 +52,6 @@ public class ArticleCategoryService {
         repository.deleteByArticleAndCategoryIds(articleId, categoryId);
     }
 
-    private void deleteByArticleId(UUID articleId) {
-        repository.deleteByArticleId(articleId);
-    }
-
     public List<CategoryEntity> getAllByArticleId(UUID articleId) {
         return repository.findAllByArticleId(articleId);
     }
@@ -76,36 +71,4 @@ public class ArticleCategoryService {
         repository.save(entity);
     }
 
-    public List<CategoryShort> getAllByArticleIdShort(UUID articleId) {
-        return repository.getAllByArticleIdShort(articleId);
-    }
-
-    public List<CategoryShortDTO> findAllByArticleIdAndLang(UUID articleId, Language language) {
-        List<CategoryShortDTO> result = new LinkedList<>();
-        List<CategoryShort> resultList = repository.findAllByArticleIdAndLang(articleId, language.name());
-        for (CategoryShort categoryShort : resultList) {
-            CategoryShortDTO dto = new CategoryShortDTO(categoryShort.getId(), categoryShort.getName(),categoryShort.getKey());
-            result.add(dto);
-        }
-        return result;
-    }
-
-    public Map<UUID, List<CategoryShortDTO>> findAllByArticleIdListAndLang(List<UUID> articleIdList, Language language) {
-        List<CategoryShort> resultList = repository.findAllByArticleIdListAndLang(articleIdList, language.name());
-        Map<UUID, List<CategoryShortDTO>> resultMap = new LinkedHashMap<>();
-        for (CategoryShort categoryShort : resultList) {
-            UUID articleId = categoryShort.getArticleId();
-            CategoryShortDTO dto = new CategoryShortDTO(categoryShort.getId(), categoryShort.getName(),categoryShort.getKey());
-            if (!resultMap.containsKey(articleId)) {
-                List<CategoryShortDTO> dtoList = new LinkedList<>();
-                dtoList.add(dto);
-                resultMap.put(articleId, dtoList);
-                continue;
-            }
-            List<CategoryShortDTO> temp = resultMap.get(articleId);
-            temp.add(dto);
-            resultMap.put(articleId, temp);
-        }
-        return resultMap;
-    }
 }

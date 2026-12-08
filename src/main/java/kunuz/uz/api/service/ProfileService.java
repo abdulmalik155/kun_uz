@@ -2,18 +2,14 @@ package kunuz.uz.api.service;
 
 import kunuz.uz.api.dto.request.profile.*;
 import kunuz.uz.api.dto.response.ProfileResponseDTO;
-import kunuz.uz.api.dto.response.ProfileShortDTO;
 import kunuz.uz.api.entity.ProfileEntity;
-import kunuz.uz.api.entity.ProfileRoleEntity;
 import kunuz.uz.api.enums.ProfileRole;
 import kunuz.uz.api.enums.ProfileStatus;
-import kunuz.uz.api.exceptions.AppBadException;
 import kunuz.uz.api.exceptions.UnauthorizedProfileException;
 import kunuz.uz.api.exceptions.profile.PasswordMismatchException;
 import kunuz.uz.api.exceptions.profile.ProfileExistsException;
 import kunuz.uz.api.exceptions.profile.ProfileNotFoundException;
 import kunuz.uz.api.mapper.profile.ProfileInfoDTO;
-import kunuz.uz.api.mapper.profile.ProfileShort;
 import kunuz.uz.api.repository.custom.classes.ProfileCustomRepository;
 import kunuz.uz.api.repository.interfaces.ProfileRepository;
 import kunuz.uz.api.util.PaginationUtil;
@@ -33,7 +29,6 @@ import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Function;
 
 @Service
 public class ProfileService {
@@ -161,16 +156,6 @@ public class ProfileService {
     public ProfileResponseDTO getById(Long id) {
         ProfileResponseDTO dto = util.toDto(getOrThrow(id));
         dto.setRoleList(roleService.getAllByProfileId(id));
-        return dto;
-    }
-
-    public ProfileShortDTO getByIdShort(Long id, ProfileRole role) {
-        Optional<ProfileShort> optional = repository.findByIdShort(id, role);
-        if (optional.isEmpty()) {
-            throw new AppBadException("Moderator not found");
-        }
-        ProfileShort profileShort = optional.get();
-        ProfileShortDTO dto = new ProfileShortDTO(profileShort.getId(), profileShort.getName(), profileShort.getSurname(), profileShort.getPhotoId());
         return dto;
     }
 

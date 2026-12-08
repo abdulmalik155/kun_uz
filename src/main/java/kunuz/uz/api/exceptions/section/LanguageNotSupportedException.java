@@ -1,4 +1,4 @@
-package kunuz.uz.api.exceptions.articleType;
+package kunuz.uz.api.exceptions.section;
 
 public class LanguageNotSupportedException extends IllegalArgumentException {
     public LanguageNotSupportedException(String message) {

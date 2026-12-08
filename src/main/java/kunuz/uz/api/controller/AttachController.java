@@ -1,6 +1,7 @@
 package kunuz.uz.api.controller;
 
 import kunuz.uz.api.dto.response.AttachResponseDTO;
+import kunuz.uz.api.exceptions.UnauthorizedProfileException;
 import kunuz.uz.api.service.AttachService;
 import kunuz.uz.api.util.SecurityUtil;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,12 +17,6 @@ public class AttachController {
 
     @Autowired
     private AttachService service;
-    //6. Attach
-    //    1. Upload  (ANY)
-    //    2. Open (by id)
-    //    3. Download (by id  with origin name)
-    //    4. Pagination (ADMIN)
-    //    5. Delete by id (delete from system and table) (ADMIN)
 
     @PostMapping("/upload")
     public ResponseEntity<AttachResponseDTO> upload(@RequestParam("file")MultipartFile file){
@@ -41,7 +36,12 @@ public class AttachController {
 
     @DeleteMapping("/delete/{fileId}")
     public ResponseEntity<Boolean> delete(@PathVariable("fileId") String fileId){
-        return ResponseEntity.ok(service.delete(fileId));
+        Long creatorId = SecurityUtil.currentUserId();
+        if(creatorId == null){
+            throw new UnauthorizedProfileException("Unauthorized to make any operation");
+        }
+        service.delete(fileId, creatorId);
+        return ResponseEntity.ok().build();
     }
 
     @GetMapping("/paging")

@@ -2,10 +2,8 @@ package kunuz.uz.api.service;
 
 import kunuz.uz.api.dto.request.RegionRequestDTO;
 import kunuz.uz.api.dto.response.RegionResponseDTO;
-import kunuz.uz.api.dto.response.RegionShortDTO;
 import kunuz.uz.api.entity.RegionEntity;
 import kunuz.uz.api.enums.Language;
-import kunuz.uz.api.exceptions.AppBadException;
 import kunuz.uz.api.exceptions.UnauthorizedProfileException;
 import kunuz.uz.api.exceptions.region.RegionExistsException;
 import kunuz.uz.api.exceptions.region.RegionNotFoundException;
@@ -16,7 +14,8 @@ import kunuz.uz.api.util.SecurityUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.*;
+import java.util.List;
+import java.util.Optional;
 
 @Service
 public class RegionService {
@@ -95,25 +94,4 @@ public class RegionService {
         }
     }
 
-    public RegionShortDTO getByArticleId(UUID articleId, Language language){
-        Optional<RegionShort> regionShort = repository.findByArticleId(articleId, language.name());
-        if(regionShort.isEmpty()){
-            throw new AppBadException("Region was not found for this article");
-        }
-        RegionShort region = regionShort.get();
-        RegionShortDTO dto = new RegionShortDTO(region.getId(), region.getKey(),region.getKey());
-        return dto;
-    }
-
-
-    public Map<UUID, RegionShortDTO> getAllByArticleIdList(List<UUID> articleIds, Language language) {
-        List<RegionShort> resultList = repository.findAllByArticleIdList(articleIds, language.name());
-        Map<UUID, RegionShortDTO> regionShortDTOMap = new LinkedHashMap<>();
-        for (RegionShort regionShort : resultList) {
-            UUID articleId = regionShort.getArticleId();
-            RegionShortDTO dto = new RegionShortDTO(regionShort.getId(), regionShort.getKey(),regionShort.getKey());
-            regionShortDTOMap.put(articleId, dto);
-        }
-        return regionShortDTOMap;
-    }
 }

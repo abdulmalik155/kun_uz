@@ -3,12 +3,13 @@ package kunuz.uz.api.service;
 import kunuz.uz.api.dto.response.TagShortDTO;
 import kunuz.uz.api.entity.ArticleTagEntity;
 import kunuz.uz.api.entity.TagEntity;
-import kunuz.uz.api.mapper.tag.TagShort;
 import kunuz.uz.api.repository.interfaces.ArticleTagRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.*;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.UUID;
 
 @Service
 public class ArticleTagService {
@@ -21,10 +22,6 @@ public class ArticleTagService {
         entity.setArticleId(articleId);
         entity.setTagId(tagId);
         repository.save(entity);
-    }
-
-    public List<TagShort> getAllByArticleIdShort(UUID articleId) {
-        return repository.getAllByArticleIdShort(articleId);
     }
 
     public void create(UUID articleId, List<Integer> tagList) {
@@ -55,10 +52,6 @@ public class ArticleTagService {
         repository.deleteByArticleAndTagIds(articleId, tagId);
     }
 
-    private void deleteByArticleId(UUID articleId) {
-        repository.deleteByArticleId(articleId);
-    }
-
     public List<TagEntity> getAllByArticleId(UUID articleId) {
         return repository.findAllByArticleId(articleId);
     }
@@ -72,27 +65,6 @@ public class ArticleTagService {
             response.add(dto);
         }
         return response;
-    }
-
-    public Map<UUID, List<TagShortDTO>> getAllDTOByArticleIdList(List<UUID> articleIdList) {
-        List<TagShort> resultList = repository.findAllByArticleIdList(articleIdList);
-        Map<UUID, List<TagShortDTO>> resultMap = new LinkedHashMap<>();
-        for (TagShort tagShort : resultList) {
-            UUID articleId = tagShort.getArticleId();
-            TagShortDTO dto = new TagShortDTO();
-            dto.setId(tagShort.getId());
-            dto.setName(tagShort.getName());
-            if (!resultMap.containsKey(articleId)) {
-                List<TagShortDTO> dtoList = new LinkedList<>();
-                dtoList.add(dto);
-                resultMap.put(articleId, dtoList);
-                continue;
-            }
-            List<TagShortDTO> temp = resultMap.get(articleId);
-            temp.add(dto);
-            resultMap.put(articleId, temp);
-        }
-        return resultMap;
     }
 
 }

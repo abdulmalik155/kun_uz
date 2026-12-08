@@ -24,11 +24,6 @@ public class RedisService {
         return Boolean.TRUE.equals(success);
     }
 
-    public boolean saveIfAbsent(String key, String value) {
-        Boolean success = redisTemplate.opsForValue().setIfAbsent(key, value);
-        return Boolean.TRUE.equals(success);
-    }
-
     public String get(String key) {
         return redisTemplate.opsForValue().get(key);
     }
