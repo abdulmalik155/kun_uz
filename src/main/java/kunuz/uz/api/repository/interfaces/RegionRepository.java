@@ -1,9 +1,6 @@
 package kunuz.uz.api.repository.interfaces;
 
 import jakarta.transaction.Transactional;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import kunuz.uz.api.entity.RegionEntity;
 import kunuz.uz.api.mapper.region.RegionShort;
 import org.springframework.data.jpa.repository.Modifying;
@@ -13,6 +10,7 @@ import org.springframework.data.repository.PagingAndSortingRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -42,9 +40,10 @@ public interface RegionRepository  extends CrudRepository<RegionEntity, Integer>
     @Modifying
     @Query(value =
             "UPDATE RegionEntity AS r " +
-                "SET r.visible = FALSE " +
-                "WHERE r.id = ?1")
-    void updateVisibleById(Integer id);
+                    "SET r.visible = FALSE, " +
+                    " r.deletedDate = ?2 " +
+                    "WHERE r.id = ?1")
+    void updateVisibleById(Integer id, LocalDateTime deletedDate);
 
     Optional<RegionEntity> findByKey(String key);
 

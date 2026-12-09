@@ -44,6 +44,12 @@ public class RegionEntity {
     @JoinColumn(name = "admin_id", insertable = false, updatable = false, nullable = true)
     private ProfileEntity admin;
 
+    @Column(name = "updated_date")
+    private LocalDateTime updatedDate;
+
+    @Column(name = "deleted_date")
+    private LocalDateTime deletedDate;
+
     @CreationTimestamp
     @Column(name = "created_date", nullable = false)
     private LocalDateTime createdDate;
