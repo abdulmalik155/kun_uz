@@ -20,8 +20,7 @@ public class AttachController {
 
     @PostMapping("/upload")
     public ResponseEntity<AttachResponseDTO> upload(@RequestParam("file")MultipartFile file){
-        Long creatorId = SecurityUtil.currentUserId();
-        return ResponseEntity.ok(service.upload(file, creatorId));
+        return ResponseEntity.ok(service.upload(file));
     }
 
     @GetMapping("/open/{fileId}")
@@ -36,11 +35,7 @@ public class AttachController {
 
     @DeleteMapping("/delete/{fileId}")
     public ResponseEntity<Boolean> delete(@PathVariable("fileId") String fileId){
-        Long creatorId = SecurityUtil.currentUserId();
-        if(creatorId == null){
-            throw new UnauthorizedProfileException("Unauthorized to make any operation");
-        }
-        service.delete(fileId, creatorId);
+        service.delete(fileId);
         return ResponseEntity.ok().build();
     }
 

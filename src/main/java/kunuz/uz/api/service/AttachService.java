@@ -1,6 +1,5 @@
 package kunuz.uz.api.service;
 
-import jakarta.transaction.Transactional;
 import kunuz.uz.api.dto.response.AttachResponseDTO;
 import kunuz.uz.api.entity.AttachEntity;
 import kunuz.uz.api.exceptions.AttachFileNotFoundException;
@@ -21,15 +20,18 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.MalformedURLException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDate;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -45,9 +47,12 @@ public class AttachService {
     @Value("${server.port}")
     private String port;
 
-    @Transactional(rollbackOn = {RuntimeException.class})
-    public AttachResponseDTO upload(MultipartFile file, Long creatorId) {
+    @Transactional(rollbackFor = {RuntimeException.class})
+    public AttachResponseDTO upload(MultipartFile file) {
+        Long creatorId = SecurityUtil.currentUserId();
+
         if (file.isEmpty()) {
+            log.warn("In upload() method of attach api incoming multipart file is empty:{}", file);
             throw new EmptyFileException("Given file is empty or not found");
         }
 
@@ -56,15 +61,12 @@ public class AttachService {
             String key = UUID.randomUUID().toString();
             String extension = getExtension(file.getOriginalFilename());
 
-            File folder = new File(folderName + "/" + pathFolder);
-            if (!folder.exists()) {
-                boolean created = folder.mkdirs();
-            }
-
-            byte[] bytesOfFile = file.getBytes();
             Path path = Paths.get(folderName + "/" + pathFolder + "/" + key + "." + extension);
+            Files.createDirectories(path.getParent());
 
-            Files.write(path, bytesOfFile);
+            try (InputStream fileInputStream = file.getInputStream()) {
+                Files.copy(fileInputStream, path);
+            }
 
             AttachEntity entity = new AttachEntity();
             entity.setId(key + "." + extension);
@@ -73,13 +75,23 @@ public class AttachService {
             entity.setOriginalName(file.getOriginalFilename());
             entity.setCreatorId(creatorId);
             entity.setExtension(extension);
-            repository.save(entity);
+            try {
+                repository.save(entity);
+            } catch (RuntimeException dbEx) {
+                try {
+                    Files.deleteIfExists(path);
+                } catch (IOException ex) {
+                    log.warn("Failed to delete orphaned file at path = {} after DB save failed", path, ex);
+                }
+                log.error("Failed to save the file to DB ", dbEx);
+                throw new RuntimeException("Something went wrong while uploading the file");
+            }
             AttachResponseDTO dto = toDTO(entity);
             log.info("attach media is created with id:{}", dto.id());
             return dto;
         } catch (IOException ex) {
-            ex.printStackTrace();
-            throw new RuntimeException();
+            log.error("IOException was thrown with cause:", ex);
+            throw new RuntimeException("Something went wrong while uploading the file");
         }
     }
 
@@ -112,7 +124,7 @@ public class AttachService {
         try {
             resource = new UrlResource(filePath.toUri());
             if (!resource.exists()) {
-                throw new AttachFileNotFoundException("File not found: " + fileId);
+                throw new AttachFileNotFoundException("File not found");
             }
             String contentType = Files.probeContentType(filePath);
             if (contentType == null) {
@@ -122,8 +134,9 @@ public class AttachService {
                     .contentType(MediaType.parseMediaType(contentType))
                     .body(resource);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Exception or it's subclass was thrown due to:", e);
             if (e instanceof AttachFileNotFoundException ex) {
+                log.warn("File doesn't exist with fileId:{}", fileId, ex);
                 throw ex;
             }
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
@@ -136,33 +149,35 @@ public class AttachService {
             Path filePath = Paths.get(getPath(entity)).normalize();
             Resource resource = new UrlResource(filePath.toUri());
 
-            if (resource.exists() || resource.isReadable()) {
+            if (resource.exists() && resource.isReadable()) {
                 return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION,
                         "attachment; filename=\"" + entity.getOriginalName() + "\"").body(resource);
             } else {
+                log.warn("Resource doesn't exist or is not readable, resource:{}, file path:{}, file id{}", resource, filePath, id);
                 throw new RuntimeException("Could not read the file!");
             }
         } catch (MalformedURLException e) {
-            throw new RuntimeException("Could not read the file!", e);
+            log.error("Invalid url, file id:{}. MalformedURLException due to:", id, e);
+            throw new RuntimeException("Could not read the file!");
         }
     }
 
-    @Transactional(rollbackOn = {Exception.class, RuntimeException.class})
-    public void delete(String id, Long creatorId) {
+    @Transactional(rollbackFor = {Exception.class})
+    public void delete(String id) {
+        Long creatorId = SecurityUtil.currentUserId();
         AttachEntity entity = getOrThrow(id);
-        if(!entity.getCreatorId().equals(creatorId)){
-            throw new RuntimeException(String.format("Profile with id:%s isn't the owner of the media with id: %s", creatorId, id));
+        if (!entity.getCreatorId().equals(creatorId)) {
+            log.warn("Profile with id:{} isn't the owner of the media with id: {}", creatorId, id);
+            throw new UnauthorizedProfileException("Unauthorized profile");
         }
         repository.delete(entity);
-        File file = new File(getPath(entity));
-        boolean isDeleted = false;
-        if (file.exists()) {
-            isDeleted = file.delete();
+        try {
+            Files.delete(Paths.get(getPath(entity)));
+        } catch (IOException e) {
+            log.error("Media with id:{} isn't deleted, profile with id:{}", id, creatorId, e);
+            throw new RuntimeException("Could not delete the file");
         }
-        if (!isDeleted) {
-            throw new RuntimeException(String.format("Media with id:%s isn't deleted, profile id:%s",id, creatorId));
-        }
-        log.info("Attach media with id:{} is deleted by profile id:{}", id, creatorId);
+        log.info("Attach media with id:{} is deleted by profile with id:{}", id, creatorId);
     }
 
     public PageImpl<AttachResponseDTO> getAll(int page, int size) {
@@ -178,7 +193,11 @@ public class AttachService {
     }
 
     private AttachEntity getOrThrow(String fileId) {
-        return repository.findById(fileId).orElseThrow(() ->
-                new AttachFileNotFoundException("File not found"));
+        Optional<AttachEntity> optional = repository.findById(fileId);
+        if (optional.isEmpty()) {
+            log.warn("File with id:{} was not found", fileId);
+            throw new AttachFileNotFoundException("File not found");
+        }
+        return optional.get();
     }
 }

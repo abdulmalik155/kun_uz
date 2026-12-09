@@ -25,21 +25,18 @@ public class CommentController {
 
     @PostMapping("/create")
     public ResponseEntity<CommentResponseShortDTO> create(@Valid @RequestBody CommentRequestDTO dto){
-        Long profileId = SecurityUtil.currentUserId();
-        return ResponseEntity.ok(service.create(dto, profileId));
+        return ResponseEntity.ok(service.create(dto));
     }
 
     @PutMapping("/update")
     public ResponseEntity<?> update(@Valid @RequestBody CommentRequestDTO dto){
-        Long profileId = SecurityUtil.currentUserId();
-        service.update(dto,profileId);
+        service.update(dto);
         return ResponseEntity.ok().build();
     }
 
     @DeleteMapping("/delete")
     public ResponseEntity<?> delete(@RequestParam("id") Integer commentId){
-        Long profileId = SecurityUtil.currentUserId();
-        service.delete(commentId, profileId);
+        service.delete(commentId);
         return ResponseEntity.noContent().build();
     }
 
@@ -56,8 +53,7 @@ public class CommentController {
     public ResponseEntity<Page<CommentShortInfo>> paging(@PathVariable("id") UUID articleId,
                                                                  @RequestParam(value = "page", defaultValue = "1") int page,
                                                                  @RequestParam(value = "size", defaultValue = "10") int size){
-        Long profileId = SecurityUtil.currentUserId();
-        Page<CommentShortInfo> result = service.paging(page,size,articleId, profileId);
+        Page<CommentShortInfo> result = service.paging(page,size,articleId);
         if(result.isEmpty()){
             return ResponseEntity.noContent().build();
         }

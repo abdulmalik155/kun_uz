@@ -11,6 +11,7 @@ import kunuz.uz.api.repository.custom.classes.CommentCustomRepository;
 import kunuz.uz.api.repository.interfaces.CommentRepository;
 import kunuz.uz.api.util.LanguageUtil;
 import kunuz.uz.api.util.PaginationUtil;
+import kunuz.uz.api.util.SecurityUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -39,7 +40,8 @@ public class CommentService {
     private AttachService attachService;
 
     @Transactional(rollbackFor = {RuntimeException.class})
-    public CommentResponseShortDTO create(CommentRequestDTO dto, Long profileId) {
+    public CommentResponseShortDTO create(CommentRequestDTO dto) {
+        Long profileId = SecurityUtil.currentUserId();
         CommentEntity entity = new CommentEntity();
         entity.setContent(dto.content());
         entity.setArticleId(dto.articleId());
@@ -66,7 +68,8 @@ public class CommentService {
     }
 
     @Transactional(rollbackFor = {Exception.class})
-    public void update(CommentRequestDTO dto, Long profileId) {
+    public void update(CommentRequestDTO dto) {
+        Long profileId = SecurityUtil.currentUserId();
         int updated = repository.updateComment(dto.content(), dto.articleId(), profileId, dto.commentId(), LocalDateTime.now());
         if (updated == 0) {
             log.warn("Comment {} with profile {} was not updated", dto.commentId(), profileId);
@@ -74,7 +77,8 @@ public class CommentService {
     }
 
     @Transactional(rollbackFor = {Exception.class})
-    public void delete(Integer commentId, Long profileId) {
+    public void delete(Integer commentId) {
+        Long profileId = SecurityUtil.currentUserId();
         int isDeleted = repository.deleteByIdAndProfileId(commentId, profileId, LocalDateTime.now(), ProfileRole.ROLE_ADMIN);
         if (isDeleted == 0) {
             log.warn("Comment was not deleted");
@@ -82,7 +86,7 @@ public class CommentService {
         }
     }
 
-    public Page<CommentShortInfo> paging(int page, int size, UUID articleId, Long profileId) {
+    public Page<CommentShortInfo> paging(int page, int size, UUID articleId) {
         page = PaginationUtil.check(page, size);
         Language language = LanguageUtil.currentLang();
         PageRequest request = PageRequest.of(page, size, Sort.by("createdDate").descending());
