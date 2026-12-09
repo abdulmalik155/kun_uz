@@ -5,14 +5,17 @@ import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import kunuz.uz.api.dto.request.MessageDTO;
 import kunuz.uz.api.util.RandomUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
 @Service
+@Slf4j
 public class EmailSendingService {
     @Value("${spring.mail.username}")
     private String fromAccount;
@@ -56,8 +59,10 @@ public class EmailSendingService {
         messageDTO.setText(body);
         messageDTO.setToAccount(toAccount);
         sendMimeMessage(messageDTO);
+        log.debug("Sent an email to:{}", toAccount);
         // save to db
         emailHistoryService.create(toAccount, body, String.valueOf(smsCode));
+        log.debug("Saved, sending an email to:{}, to DB ", toAccount);
     }
 
     private void sendMimeMessage(MessageDTO messageDTO) {
@@ -71,8 +76,9 @@ public class EmailSendingService {
             helper.setText(messageDTO.getText(), true);
             javaMailSender.send(msg);
 
-        } catch (MessagingException e) {
-            throw new RuntimeException(e);
+        } catch (MessagingException | MailException e) {
+            log.error("Something went wrong while sending email to:{}", messageDTO.getToAccount(), e);
+            throw new RuntimeException("Couldn't send an email");
         }
     }
 

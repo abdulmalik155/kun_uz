@@ -2,9 +2,9 @@ package kunuz.uz.api.service;
 
 
 import io.jsonwebtoken.JwtException;
+import kunuz.uz.api.config.CustomUserDetails;
 import kunuz.uz.api.dto.AuthorizationDTO;
 import kunuz.uz.api.dto.ConfirmationDTO;
-import kunuz.uz.api.config.CustomUserDetails;
 import kunuz.uz.api.dto.request.JwtDTO;
 import kunuz.uz.api.dto.request.RegistrationDTO;
 import kunuz.uz.api.dto.response.AuthResponseDTO;
@@ -16,14 +16,17 @@ import kunuz.uz.api.enums.ProfileStatus;
 import kunuz.uz.api.enums.TokenType;
 import kunuz.uz.api.exceptions.AppBadException;
 import kunuz.uz.api.exceptions.InvalidJwtException;
+import kunuz.uz.api.exceptions.UnauthorizedProfileException;
 import kunuz.uz.api.exceptions.profile.ProfileExistsException;
 import kunuz.uz.api.exceptions.profile.ProfileNotFoundException;
 import kunuz.uz.api.repository.interfaces.ProfileRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -33,6 +36,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
+@Slf4j
 public class AuthService {
     @Autowired
     private ProfileRepository profileRepository;
@@ -55,7 +59,7 @@ public class AuthService {
     @Autowired
     private AuthenticationManager authenticationManager;
 
-    public void initAdmin(){
+    public void initAdmin() {
         ProfileEntity entity = new ProfileEntity();
         entity.setName("Admin");
         entity.setSurname("Adminov");
@@ -83,30 +87,37 @@ public class AuthService {
         profile.setPhotoId(dto.getPhotoId());
 
         profileRepository.save(profile);
+        Long profileId = profile.getId();
+        log.debug("Saved the profile info to db with profile id:{}", profileId);
         // create profile roles
         profileRoleService.create(profile.getId(), ProfileRole.ROLE_USER);
+        log.debug("Saved the profile with id:{} with role ROLE_USER", profileId);
         // send sms to amail or phone
         //email history
-        emailSendingService.sendRegistrationStyledEmail(dto.getUsername());
-        //Eskiz Test
-//        smsSenderService.sendRegistrationSms(dto.getUsername().trim(), "This is test from Eskiz");
+        if (dto.getUsername().contains("@")) {
+            emailSendingService.sendRegistrationStyledEmail(dto.getUsername());
+        } else {
+            //Eskiz Test
+            smsSenderService.sendRegistrationSms(dto.getUsername().trim(), "This is test from Eskiz");
+        }
 
         //confirm
         return "Tastiqlash kodi ketdi mazgi qara.";
     }
 
     private void profileExistCheck(RegistrationDTO dto) {
-        Optional<ProfileEntity> existOptional = profileRepository.findByUsernameAndVisibleTrue(dto.getUsername());
-        if (existOptional.isEmpty()) return;
+        Optional<ProfileEntity> optional = profileRepository.findByUsernameAndVisibleTrue(dto.getUsername());
+        if (optional.isEmpty()) return;
 
-        ProfileEntity existsProfile = existOptional.get();
+        ProfileEntity existing = optional.get();
 
-        if (!existsProfile.getStatus().equals(ProfileStatus.NOT_ACTIVE)){
+        if (!existing.getStatus().equals(ProfileStatus.NOT_ACTIVE)) {
+            log.warn("Profile with username:{} already exists with status ACTIVE and someone is trying to register with it", dto.getUsername());
             throw new ProfileExistsException("User already exists");
         }
 
-        profileRoleService.deleteById(existsProfile.getId());
-        profileRepository.deleteById(existsProfile.getId()); // delete
+        profileRoleService.deleteById(existing.getId());
+        profileRepository.deleteById(existing.getId()); // delete
     }
 
     private void messageAttemptsCheck(String username) {
@@ -121,7 +132,8 @@ public class AuthService {
         EmailHistoryResponseDTO first = lastFour.getFirst();
         LocalDateTime limitDate = first.getCreatedDate().plusMinutes(1);
 
-        if (limitDate.isAfter(LocalDateTime.now())){
+        if (limitDate.isAfter(LocalDateTime.now())) {
+            log.warn("User with username:{} made too many code generation requests (more than or equal to 4)", username);
             throw new AppBadException("Attempts exceeded the limit");
         }
     }
@@ -129,13 +141,15 @@ public class AuthService {
 
     public void confirm(ConfirmationDTO dto) {
         Optional<ProfileEntity> existOptional = profileRepository.findByUsernameAndVisibleTrue(dto.getEmail());
-        if (existOptional.isEmpty()){
+        if (existOptional.isEmpty()) {
+            log.warn("Profile with username:{} doesn't exist", dto.getEmail());
             throw new ProfileNotFoundException("User not found");
         }
 
         ProfileEntity profile = existOptional.get();
 
-        if (!profile.getStatus().equals(ProfileStatus.NOT_ACTIVE)){
+        if (!profile.getStatus().equals(ProfileStatus.NOT_ACTIVE)) {
+            log.warn("User is in wrong status:{}", profile.getStatus());
             throw new AppBadException("User in wrong status");
         }
         // check for sms code and time
@@ -144,59 +158,38 @@ public class AuthService {
         profile.setStatus(ProfileStatus.ACTIVE);
 
         profileRepository.save(profile);
+        log.info("Confirmation for profile with id:{},username:{} is successful", profile.getId(), profile.getUsername());
     }
-
-  /*  public ProfileResponseDTO login(AuthorizationDTO dto) {
-        Optional<ProfileEntity> profileOptional = profileRepository.findByUsernameAndVisibleTrue(dto.getUsername());
-
-        if (profileOptional.isEmpty()) throw new AppBadException("Username or password wrong");
-
-        ProfileEntity entity = profileOptional.get();
-
-        if (!bCryptPasswordEncoder.matches(dto.getPassword(), entity.getPassword()))
-            throw new AppBadException("Username or password wrong");
-
-        if (!entity.getStatus().equals(ProfileStatus.ACTIVE)) throw new AppBadException("User in wrong status");
-
-        ProfileResponseDTO response = new ProfileResponseDTO();
-        response.setId(entity.getId());
-        response.setName(entity.getName());
-        response.setSurname(entity.getSurname());
-        response.setUsername(entity.getUsername());
-        response.setRoleList(profileRoleService.getAllByProfileId(entity.getId()));
-        response.setAccessToken(JwtService.accessToken(response.getId(), response.getUsername(), response.getRoleList()));
-        response.setRefreshToken(JwtService.refreshToken(response.getId(), response.getUsername(), response.getRoleList()));
-        return response;
-    }*/
 
     public AuthResponseDTO login(AuthorizationDTO dto) {
         try {
             Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(dto.getUsername(), dto.getPassword()));
-            if (authentication.isAuthenticated()) {
-                CustomUserDetails profile = (CustomUserDetails) authentication.getPrincipal();
+            CustomUserDetails profile = (CustomUserDetails) authentication.getPrincipal();
 
-                AuthResponseDTO response = new AuthResponseDTO();
-                response.setName(profile.getName());
-                response.setSurname(profile.getSurname());
-                response.setUsername(profile.getUsername());
-                response.setRoleList(profile.getRoleList());
-                response.setAccessToken(JwtService.accessToken(profile.getId(), profile.getUsername(), profile.getRoleList()));
-                response.setRefreshToken(JwtService.refreshToken(profile.getId(), profile.getUsername(), profile.getRoleList()));
-                return response;
-            }
-            throw new UsernameNotFoundException("Username or password wrong");
-        } catch (BadCredentialsException e) {
-            throw new UsernameNotFoundException("Username or password wrong");
+            AuthResponseDTO response = new AuthResponseDTO();
+            response.setName(profile.getName());
+            response.setSurname(profile.getSurname());
+            response.setUsername(profile.getUsername());
+            response.setRoleList(profile.getRoleList());
+            response.setAccessToken(JwtService.accessToken(profile.getId(), profile.getUsername(), profile.getRoleList()));
+            response.setRefreshToken(JwtService.refreshToken(profile.getId(), profile.getUsername(), profile.getRoleList()));
+            log.info("Profile logged in with id:{}, username:{}", profile.getId(), profile.getUsername());
+            return response;
+        } catch (AuthenticationException e) {
+            log.warn("Failed login attempt for username:{}", dto.getUsername(), e);
+            throw new UnauthorizedProfileException("Username or password wrong");
         }
     }
 
     public TokenDTO getNewAccessToken(String refreshToken) {
+        String tempUsername;
         try {
             JwtDTO jwtDTO = JwtService.decode(refreshToken);
-            if(jwtDTO.getTokenType() == null || !jwtDTO.getTokenType().equals(TokenType.REFRESH)){
+            if (jwtDTO.getTokenType() == null || !jwtDTO.getTokenType().equals(TokenType.REFRESH)) {
                 throw new InvalidJwtException("Wrong token type");
             }
             String username = jwtDTO.getUsername();
+            tempUsername = username;
             if (username == null || username.isBlank()) {
                 throw new IllegalArgumentException("Wrong token");
             }
@@ -209,9 +202,11 @@ public class AuthService {
                 return response;
             }
         } catch (JwtException | IllegalArgumentException | InvalidJwtException e) {
-            throw new AppBadException(e.getMessage());
+            log.error("Something went wrong while generating new access token and refresh token", e);
+            throw new AppBadException("Something went wrong");
         }
-        throw new UsernameNotFoundException("User not found");
+        log.warn("Profile with username:{} not found. With refreshToken:{}", tempUsername, refreshToken);
+        throw new ProfileNotFoundException("Profile not found");
     }
 
 }

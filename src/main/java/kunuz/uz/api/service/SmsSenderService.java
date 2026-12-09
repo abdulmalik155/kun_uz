@@ -4,6 +4,7 @@ import kunuz.uz.api.dto.SmsAuthDTO;
 import kunuz.uz.api.dto.SmsSendResponseDTO;
 import kunuz.uz.api.exceptions.AppBadException;
 import kunuz.uz.api.util.RandomUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -17,6 +18,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 @Service
+@Slf4j
 public class SmsSenderService {
 //    @Value("${sms.eskiz.mail}")
 //    private String email;
@@ -50,7 +52,8 @@ public class SmsSenderService {
     private void sendSms(String phone, String message) {
         Map<String, String> body = new LinkedHashMap<>();
         body.put("phone", phone);
-        body.put("message", message + " " + RandomUtil.fiveDigit());
+        int fiveDigitCode = RandomUtil.fiveDigit();
+        body.put("message", message + " " + fiveDigitCode);
         body.put("from", "4546");
 
         HttpHeaders headers = new HttpHeaders();
@@ -61,15 +64,15 @@ public class SmsSenderService {
                 .post(url + "/message/sms/send")
                 .headers(headers)
                 .body(body);
-        System.out.println("keldik");
         try {
+
             ResponseEntity<SmsSendResponseDTO> response = restTemplate.exchange(request, SmsSendResponseDTO.class);
 
-            System.out.println("Sms send response: status " + response.getStatusCode());
+//            System.out.println("Sms send response: status " + response.getStatusCode());
             SmsSendResponseDTO responseDTO = response.getBody();
-            System.out.println("Sms send id:  " + responseDTO.getId());
-            System.out.println("Sms send message:  " + responseDTO.getMessage());
-            System.out.println("Sms send status:  " + responseDTO.getStatus());
+//            System.out.println("Sms send id:  " + responseDTO.getId());
+//            System.out.println("Sms send message:  " + responseDTO.getMessage());
+//            System.out.println("Sms send status:  " + responseDTO.getStatus());
 
         } catch (RestClientException | NullPointerException | AppBadException e) {
             throw new AppBadException(e.toString());

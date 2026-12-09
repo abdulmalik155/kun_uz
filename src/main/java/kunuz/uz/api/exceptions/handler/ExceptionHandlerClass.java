@@ -2,6 +2,8 @@ package kunuz.uz.api.exceptions.handler;
 
 import io.jsonwebtoken.JwtException;
 import kunuz.uz.api.exceptions.*;
+import kunuz.uz.api.exceptions.profile.ProfileExistsException;
+import kunuz.uz.api.exceptions.profile.ProfileNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.TypeMismatchException;
@@ -148,6 +150,15 @@ public class ExceptionHandlerClass extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(value = ArticleNotFoundException.class)
     public ResponseEntity<Object> handleArticleNotFoundException(ArticleNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(value = ProfileExistsException.class)
+    public ResponseEntity<Object> handleProfileExistsException(ProfileExistsException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+    }
+    @ExceptionHandler(value = ProfileNotFoundException.class)
+    public ResponseEntity<Object> handleProfileNotFoundException(ProfileNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
 

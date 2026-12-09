@@ -5,6 +5,7 @@ import kunuz.uz.api.entity.EmailHistoryEntity;
 import kunuz.uz.api.exceptions.AppBadException;
 import kunuz.uz.api.repository.interfaces.EmailHistoryRepository;
 import kunuz.uz.api.util.PaginationUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -19,6 +20,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
+@Slf4j
 public class EmailHistoryService {
 
     @Autowired
@@ -40,17 +42,20 @@ public class EmailHistoryService {
     public void isSmsSentToAccount(String email, String message) {
         Optional<EmailHistoryEntity> optional = repository.findLastByEmail(email);
         if (optional.isEmpty()) {
-             throw new AppBadException("Not completed");
+            log.warn("Message was not sent to profile with username:{}", email);
+            throw new AppBadException("Not completed");
         }
         EmailHistoryEntity entity = optional.get();
         if (!entity.getMessage().equals(message)) {
-             throw new AppBadException("Wrong code");
+            log.warn("Sent message:{} does not match with profile input message:{}", entity.getMessage(), message);
+            throw new AppBadException("Wrong code");
         }
         //   20:32:40          =   20:30.40  + 0:2:00
-        LocalDateTime expDate = entity.getCreatedDate().plusMinutes(1);
+        LocalDateTime expDate = entity.getCreatedDate().plusMinutes(2);
         // now   20:32:40  >20:31:30 correct and valid      |     now 20:35:30  >  20:32:40 expired
         if (LocalDateTime.now().isAfter(expDate)) {
-             throw new AppBadException("Code expired");
+            log.warn("Code expired for profile with username:{}, message:{} expiredAt:{} createdDate:{} now:{}",email, message, expDate, entity.getCreatedDate(), LocalDateTime.now());
+            throw new AppBadException("Code expired");
         }
     }
 

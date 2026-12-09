@@ -47,12 +47,12 @@ public class AttachService {
     @Value("${server.port}")
     private String port;
 
-    @Transactional(rollbackFor = {RuntimeException.class})
+    @Transactional(rollbackFor = {Exception.class})
     public AttachResponseDTO upload(MultipartFile file) {
         Long creatorId = SecurityUtil.currentUserId();
 
         if (file.isEmpty()) {
-            log.warn("In upload() method of attach api incoming multipart file is empty:{}", file);
+            log.warn("In upload() method of Attach API incoming multipart file is empty:{}", file);
             throw new EmptyFileException("Given file is empty or not found");
         }
 
@@ -87,7 +87,7 @@ public class AttachService {
                 throw new RuntimeException("Something went wrong while uploading the file");
             }
             AttachResponseDTO dto = toDTO(entity);
-            log.info("attach media is created with id:{}", dto.id());
+            log.info("Attach media is created with id:{}", dto.id());
             return dto;
         } catch (IOException ex) {
             log.error("IOException was thrown with cause:", ex);
