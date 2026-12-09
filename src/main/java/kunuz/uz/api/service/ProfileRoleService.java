@@ -16,10 +16,7 @@ public class ProfileRoleService {
 
     public void create(Long profileId, List<ProfileRole> roleList) {
         for (ProfileRole role : roleList) {
-            ProfileRoleEntity entity = new ProfileRoleEntity();
-            entity.setProfileId(profileId);
-            entity.setRole(role);
-            repository.save(entity);
+            create(profileId, role);
         }
     }
 
@@ -54,7 +51,6 @@ public class ProfileRoleService {
 
     public List<ProfileRole> getAllByProfileId(Long id) {
         List<ProfileRole> list = repository.findAllByProfileId(id);
-        list.forEach(profileRole -> System.out.println(profileRole.toString()));
         return list;
     }
 }

@@ -6,6 +6,7 @@ import kunuz.uz.api.dto.response.*;
 import kunuz.uz.api.entity.CommentEntity;
 import kunuz.uz.api.enums.Language;
 import kunuz.uz.api.enums.ProfileRole;
+import kunuz.uz.api.exceptions.AppBadException;
 import kunuz.uz.api.mapper.comment.CommentShortMapper;
 import kunuz.uz.api.repository.custom.classes.CommentCustomRepository;
 import kunuz.uz.api.repository.interfaces.CommentRepository;
@@ -50,6 +51,7 @@ public class CommentService {
             entity.setReplyId(dto.replyId());
         }
         repository.save(entity);
+        log.info("Comment with id:{} is created by profile with id:{}", entity.getId(), profileId);
         return toResponseDTO(entity);
     }
 
@@ -73,6 +75,7 @@ public class CommentService {
         int updated = repository.updateComment(dto.content(), dto.articleId(), profileId, dto.commentId(), LocalDateTime.now());
         if (updated == 0) {
             log.warn("Comment {} with profile {} was not updated", dto.commentId(), profileId);
+            throw new AppBadException("Couldn't update comment");
         }
     }
 
@@ -81,8 +84,8 @@ public class CommentService {
         Long profileId = SecurityUtil.currentUserId();
         int isDeleted = repository.deleteByIdAndProfileId(commentId, profileId, LocalDateTime.now(), ProfileRole.ROLE_ADMIN);
         if (isDeleted == 0) {
-            log.warn("Comment was not deleted");
-            throw new RuntimeException("Something went wrong. Couldn't delete the comment");
+            log.warn("Comment {} with profile {} was not deleted", dto.commentId(), profileId);
+            throw new AppBadException("Couldn't delete the comment");
         }
     }
 

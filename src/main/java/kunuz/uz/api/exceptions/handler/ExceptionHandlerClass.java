@@ -2,6 +2,8 @@ package kunuz.uz.api.exceptions.handler;
 
 import io.jsonwebtoken.JwtException;
 import kunuz.uz.api.exceptions.*;
+import kunuz.uz.api.exceptions.category.CategoryNotFoundException;
+import kunuz.uz.api.exceptions.profile.PasswordMismatchException;
 import kunuz.uz.api.exceptions.profile.ProfileExistsException;
 import kunuz.uz.api.exceptions.profile.ProfileNotFoundException;
 import lombok.extern.slf4j.Slf4j;
@@ -142,10 +144,19 @@ public class ExceptionHandlerClass extends ResponseEntityExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
     }
 
+    @ExceptionHandler(PasswordMismatchException.class)
+    public ResponseEntity<String> handlePasswordMismatchException(PasswordMismatchException e) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+    }
 
     @ExceptionHandler(value = UnauthorizedProfileException.class)
-    public ResponseEntity<Object> handleAnyUnauthorizedProfileException(UnauthorizedProfileException ex) {
+    public ResponseEntity<Object> handleUnauthorizedProfileException(UnauthorizedProfileException ex) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(value = AccessForbiddenException.class)
+    public ResponseEntity<Object> handleAccessForbiddenException(AccessForbiddenException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ex.getMessage());
     }
 
     @ExceptionHandler(value = ArticleNotFoundException.class)
@@ -157,8 +168,14 @@ public class ExceptionHandlerClass extends ResponseEntityExceptionHandler {
     public ResponseEntity<Object> handleProfileExistsException(ProfileExistsException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
+
     @ExceptionHandler(value = ProfileNotFoundException.class)
     public ResponseEntity<Object> handleProfileNotFoundException(ProfileNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(value = CategoryNotFoundException.class)
+    public ResponseEntity<Object> handleCategoryNotFoundException(CategoryNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
 

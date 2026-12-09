@@ -31,6 +31,7 @@ public class EmailSendingService {
         msg.setSubject(dto.getSubject());
         msg.setText(dto.getText());
         javaMailSender.send(msg);
+        log.info("Sent an email:{} to profile with username:{}", dto.getText(), dto.getToAccount());
     }
 
     public void sendRegistrationStyledEmail(String toAccount) {
@@ -77,7 +78,7 @@ public class EmailSendingService {
             javaMailSender.send(msg);
 
         } catch (MessagingException | MailException e) {
-            log.error("Something went wrong while sending email to:{}", messageDTO.getToAccount(), e);
+            log.error("Something went wrong while sending email to profile with username:{}", messageDTO.getToAccount(), e);
             throw new RuntimeException("Couldn't send an email");
         }
     }

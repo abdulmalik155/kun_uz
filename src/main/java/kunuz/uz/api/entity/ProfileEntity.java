@@ -41,7 +41,7 @@ public class ProfileEntity {
     private ProfileStatus status;
 
     @OneToMany(mappedBy = "profile")
-    private List<ProfileRoleEntity>  roleList;
+    private List<ProfileRoleEntity> roleList;
 
     @Column(name = "visible", nullable = false, columnDefinition = "boolean default true")
     private Boolean visible = true;
@@ -49,6 +49,12 @@ public class ProfileEntity {
     @CreationTimestamp
     @Column(name = "created_date", nullable = false)
     private LocalDateTime createdDate;
+
+    @Column(name = "updated_date", nullable = false)
+    private LocalDateTime updatedDate;
+
+    @Column(name = "deleted_date", nullable = false)
+    private LocalDateTime deletedDate;
 
     @Column(name = "photo_id")
     private String photoId;
@@ -60,7 +66,7 @@ public class ProfileEntity {
     @JoinColumn(name = "admin_id", insertable = false, updatable = false, nullable = true)
     private ProfileEntity admin;
 
-    public List<ProfileRole> getRoles(){
+    public List<ProfileRole> getRoles() {
         List<ProfileRole> list = new LinkedList<>();
         for (ProfileRoleEntity profileRoleEntity : this.roleList) {
             list.add(profileRoleEntity.getRole());

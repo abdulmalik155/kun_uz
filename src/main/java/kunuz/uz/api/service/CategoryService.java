@@ -4,20 +4,25 @@ import kunuz.uz.api.dto.request.CategoryRequestDTO;
 import kunuz.uz.api.dto.response.CategoryResponseDTO;
 import kunuz.uz.api.entity.CategoryEntity;
 import kunuz.uz.api.enums.Language;
+import kunuz.uz.api.exceptions.AccessForbiddenException;
+import kunuz.uz.api.exceptions.UnauthorizedProfileException;
 import kunuz.uz.api.exceptions.category.CategoryExistsException;
 import kunuz.uz.api.exceptions.category.CategoryNotFoundException;
 import kunuz.uz.api.mapper.category.CategoryShort;
 import kunuz.uz.api.repository.interfaces.CategoryRepository;
 import kunuz.uz.api.util.CategoryUtil;
-import lombok.Getter;
+import kunuz.uz.api.util.SecurityUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
 @Service
-@Getter
+@Slf4j
 public class CategoryService {
 
     @Autowired
@@ -26,24 +31,45 @@ public class CategoryService {
     @Autowired
     private CategoryUtil util;
 
+    @Transactional
     public CategoryResponseDTO create(CategoryRequestDTO newDto) {
+        Long creatorId = SecurityUtil.currentUserId();
         checkKeyAndOrder(newDto);
-        CategoryEntity newEntity = util.toEntity(newDto, new CategoryEntity());
-        newEntity.setVisible(true);
-        CategoryResponseDTO responseDTO = util.toDto(repository.save(newEntity));
+        CategoryEntity entity = util.toEntity(newDto, new CategoryEntity());
+        entity.setVisible(true);
+        entity.setCreatorId(creatorId);
+        CategoryResponseDTO responseDTO = util.toDto(repository.save(entity));
+        log.info("Category with id:{}, key:{} is created by profile with id:{}", entity.getId(), entity.getKey(), creatorId);
         return responseDTO;
     }
 
+    @Transactional
     public CategoryResponseDTO update(Integer id, CategoryRequestDTO newDto) {
         checkKeyAndOrder(id, newDto);
-        CategoryEntity existingEntity = util.toEntity(newDto, getEntityOrThrow(id));
-        CategoryEntity updatedEntity = repository.save(existingEntity);
+        CategoryEntity existingEntity = getEntityOrThrow(id);
+        Long creatorId = SecurityUtil.currentUserId();
+        if (!existingEntity.getCreatorId().equals(creatorId)) {
+            log.warn("Unauthorized profile with id:{} trying to update category with id:{}", creatorId, existingEntity.getId());
+            throw new UnauthorizedProfileException("Unauthorized profile");
+        }
+        existingEntity.setUpdatedDate(LocalDateTime.now());
+        CategoryEntity updatedEntity = repository.save(util.toEntity(newDto, existingEntity));
         CategoryResponseDTO responseDTO = util.toDto(updatedEntity);
+        log.info("Category with id:{} is updated from key:{} to key:{}  by profileId:{}",
+                existingEntity.getId(), existingEntity.getKey(), updatedEntity.getKey(), creatorId);
         return responseDTO;
     }
 
+    @Transactional
     public void delete(Integer id) {
+        Long creatorId = SecurityUtil.currentUserId();
+        CategoryEntity existing = getEntityOrThrow(id);
+        if (!existing.getCreatorId().equals(creatorId)) {
+            log.warn("Profile with id:{} is not the owner of category with id:{}", creatorId, id);
+            throw new AccessForbiddenException("Unauthorized to make changes");
+        }
         repository.updateVisibleById(id);
+        log.info("Category with id:{} is soft deleted (visible=false) by profile with id:{}", id, creatorId);
     }
 
     public List<CategoryResponseDTO> all() {
@@ -52,15 +78,19 @@ public class CategoryService {
 
     public List<CategoryShort> allByLanguage(Language language) {
         if (language == null) {
-            throw new IllegalArgumentException("Language of name of category can not be empty");
+            throw new IllegalArgumentException("Language of category name can not be empty");
         }
         List<CategoryShort> entities = repository.allByLanguage(language.toString());
         return entities;
     }
 
     private CategoryEntity getEntityOrThrow(Integer id) {
-        return repository.findById(id).orElseThrow(() ->
-                new CategoryNotFoundException(String.format("Category with %s id not found", id)));
+        Optional<CategoryEntity> optional = repository.findById(id);
+        if (optional.isEmpty()) {
+            log.warn("Category with id:{} not found", id);
+            throw new CategoryNotFoundException("Category not found");
+        }
+        return optional.get();
     }
 
     private void checkKeyAndOrder(CategoryRequestDTO newDto) {

@@ -35,6 +35,16 @@ public class CategoryEntity {
     @Column(name = "key", unique = true, nullable = false, columnDefinition = "varchar(255) default 'category'")
     private String key;
 
+    @Column(name = "creator_id")
+    private Long creatorId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "creator_id", insertable = false, updatable = false, nullable = false)
+    private ProfileEntity creator;
+
+    @Column(name = "updated_date")
+    private LocalDateTime updatedDate;
+
     @CreationTimestamp
     @Column(name = "created_date", nullable = false)
     private LocalDateTime createdDate;
