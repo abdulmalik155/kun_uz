@@ -12,11 +12,13 @@ import kunuz.uz.api.exceptions.profile.ProfileNotFoundException;
 import kunuz.uz.api.mapper.profile.ProfileInfoDTO;
 import kunuz.uz.api.repository.custom.classes.ProfileCustomRepository;
 import kunuz.uz.api.repository.interfaces.ProfileRepository;
+import kunuz.uz.api.util.LanguageUtil;
 import kunuz.uz.api.util.PaginationUtil;
 import kunuz.uz.api.util.ProfileUtil;
 import kunuz.uz.api.util.SecurityUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.MessageSource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -26,10 +28,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.Arrays;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 @Slf4j
@@ -49,6 +48,9 @@ public class ProfileService {
 
     @Autowired
     private ProfileRoleService roleService;
+
+    @Autowired
+    private MessageSource messageSource;
 
     @Transactional(rollbackFor = {RuntimeException.class})
     public ProfileResponseDTO create(ProfileRequestDTO dto) {
@@ -76,15 +78,24 @@ public class ProfileService {
         Optional<ProfileEntity> optional = repository.findByUsernameAndVisibleTrue(dto.getUsername().trim());
         if (optional.isPresent()) {
             log.warn("Profile with username:{} already exists", optional.get().getUsername());
-            throw new ProfileExistsException("Profile already exists");
+            throw new ProfileExistsException(
+                    messageSource
+                            .getMessage("profile.already.exists", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+            );
         }
         if (dto.getRoleList().contains(ProfileRole.ROLE_USER) || dto.getRoleList().contains(ProfileRole.ROLE_ADMIN)) {
             log.warn("Admin with id:{} is trying to create another admin or user", SecurityUtil.currentUserId());
-            throw new IllegalArgumentException("Can not create another admin or user");
+            throw new IllegalArgumentException(
+                    messageSource
+                            .getMessage("profile.cannot.create.admin.or.user", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+            );
         }
         if (dto.getRoleList().isEmpty()) {
             log.warn("Admin with id:{} is trying to create a profile with no roles", SecurityUtil.currentUserId());
-            throw new IllegalArgumentException("Role list can not be empty");
+            throw new IllegalArgumentException(
+                    messageSource
+                            .getMessage("profile.roles.empty", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+            );
         }
     }
 
@@ -94,12 +105,18 @@ public class ProfileService {
         Optional<ProfileEntity> optionalExisting = repository.findByUsernameAndVisibleTrue(newDto.getUsername().trim());
         if (optionalExisting.isEmpty()) {
             log.warn("Admin with id:{} is trying to update non-existent profile with id:{}", adminId, profileId);
-            throw new ProfileNotFoundException("Profile doesn't exists");
+            throw new ProfileNotFoundException(
+                    messageSource
+                            .getMessage("profile.not.found", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+            );
         }
         ProfileEntity entity = optionalExisting.get();
         if (entity.getAdminId() != null && !entity.getAdminId().equals(adminId)) {
             log.warn("Admin with id:{} is not the creator of profile with id:{}", adminId, profileId);
-            throw new AccessForbiddenException("Every admin can only access profile he's attached to");
+            throw new AccessForbiddenException(
+                    messageSource
+                            .getMessage("profile.forbidden.not.attached", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+            );
         }
         entity.setName(newDto.getName());
         entity.setSurname(newDto.getSurname());
@@ -134,9 +151,47 @@ public class ProfileService {
         Optional<ProfileEntity> optional = repository.findByIdAndVisibleTrue(id);
         if (optional.isEmpty()) {
             log.warn("Profile with id:{} not found", id);
-            throw new ProfileNotFoundException("Profile not found");
+            throw new ProfileNotFoundException(
+                    messageSource
+                            .getMessage("profile.not.found", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+            );
         }
         return optional.get();
+    }
+
+    public void deleteById(Long profileId) {
+        Long adminId = SecurityUtil.currentUserId();
+        ProfileEntity existing = getOrThrow(profileId);
+        if (!existing.getAdminId().equals(adminId)) {
+            log.warn("Admin with id:{} is not the creator of profile with id:{}", adminId, profileId);
+            throw new AccessForbiddenException(
+                    messageSource
+                            .getMessage("profile.forbidden.change", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+            );
+        }
+        repository.updateVisibleById(profileId, LocalDateTime.now());
+        log.info("Profile with id:{} was soft deleted(visible=false) by admin with id:{}", profileId, adminId);
+    }
+
+    public Boolean updatePassword(ProfilePasswordUpdateDTO dto) {
+        ProfileEntity entity = getOrThrow(SecurityUtil.currentUserId());
+        if (!encoder.matches(dto.getCurrentPassword(), entity.getPassword())) {
+            log.warn("Current password didn't match with input of profile with id:{}", entity.getId());
+            throw new PasswordMismatchException(
+                    messageSource
+                            .getMessage("profile.wrong.password", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+            );
+        }
+        entity.setPassword(encoder.encode(dto.getNewPassword().trim()));
+        repository.save(entity);
+        log.info("Profile with id:{} successfully updated its password", entity.getId());
+        return true;
+    }
+
+    public ProfileResponseDTO getById(Long id) {
+        ProfileResponseDTO dto = util.toDto(getOrThrow(id));
+        dto.setRoleList(roleService.getAllByProfileId(id));
+        return dto;
     }
 
     public Page<ProfileResponseDTO> paging(int page, int size) {
@@ -145,17 +200,6 @@ public class ProfileService {
         PageRequest request = PageRequest.of(page, size, Sort.by("createdDate").descending());
         Page<ProfileEntity> entities = repository.findAllWithRole(SecurityUtil.currentUserId(), request);
         return new PageImpl<>(util.toDtoList(entities.getContent()), entities.getPageable(), entities.getTotalElements());
-    }
-
-    public void deleteById(Long profileId) {
-        Long adminId = SecurityUtil.currentUserId();
-        ProfileEntity existing = getOrThrow(profileId);
-        if (!existing.getAdminId().equals(adminId)) {
-            log.warn("Admin with id:{} is not the creator of profile with id:{}", adminId, profileId);
-            throw new AccessForbiddenException("Unauthorized to change this profile");
-        }
-        repository.updateVisibleById(profileId, LocalDateTime.now());
-        log.info("Profile with id:{} was soft deleted(visible=false) by admin with id:{}", profileId, adminId);
     }
 
     public Page<ProfileInfoDTO> filter(int page, int size, ProfileFilterDTO dto) {
@@ -182,23 +226,5 @@ public class ProfileService {
             list.add(dto);
         }
         return list;
-    }
-
-    public ProfileResponseDTO getById(Long id) {
-        ProfileResponseDTO dto = util.toDto(getOrThrow(id));
-        dto.setRoleList(roleService.getAllByProfileId(id));
-        return dto;
-    }
-
-    public Boolean updatePassword(ProfilePasswordUpdateDTO dto) {
-        ProfileEntity entity = getOrThrow(SecurityUtil.currentUserId());
-        if (!encoder.matches(dto.getCurrentPassword(), entity.getPassword())) {
-            log.warn("Current password didn't match with input of profile with id:{}", entity.getId());
-            throw new PasswordMismatchException("Wrong password");
-        }
-        entity.setPassword(encoder.encode(dto.getNewPassword().trim()));
-        repository.save(entity);
-        log.info("Profile with id:{} successfully updated its password", entity.getId());
-        return true;
     }
 }
