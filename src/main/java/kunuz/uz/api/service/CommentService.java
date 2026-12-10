@@ -17,6 +17,7 @@ import kunuz.uz.api.util.PaginationUtil;
 import kunuz.uz.api.util.SecurityUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.MessageSource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -25,10 +26,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 @Slf4j
 @Service
@@ -42,6 +40,9 @@ public class CommentService {
 
     @Autowired
     private AttachService attachService;
+
+    @Autowired
+    private MessageSource messageSource;
 
     @Transactional(rollbackFor = {RuntimeException.class})
     public CommentResponseShortDTO create(CommentRequestDTO dto) {
@@ -78,12 +79,18 @@ public class CommentService {
         CommentEntity entity = getOrThrow(dto.commentId());
         if (!entity.getProfileId().equals(profileId)) {
             log.warn("Profile with id:{} is not the creator of comment with id:{}", profileId, dto.commentId());
-            throw new AccessForbiddenException("Unauthorized profile");
+            throw new AccessForbiddenException(
+                    messageSource
+                            .getMessage("comment.forbidden.profile", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+            );
         }
         int updated = repository.updateComment(dto.content(), dto.articleId(), profileId, dto.commentId(), LocalDateTime.now());
         if (updated == 0) {
             log.warn("Comment with id:{} with profile id:{} was not updated", dto.commentId(), profileId);
-            throw new AppBadException("Couldn't update comment");
+            throw new AppBadException(
+                    messageSource
+                            .getMessage("comment.update.failed", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+            );
         }
         log.info("Comment with id:{} with profile id:{} was updated", dto.commentId(), profileId);
     }
@@ -94,12 +101,17 @@ public class CommentService {
         CommentEntity entity = getOrThrow(commentId);
         if (!entity.getProfileId().equals(profileId)) {
             log.warn("Profile with id:{} is not the creator of Comment with id:{}", profileId, commentId);
-            throw new AccessForbiddenException("Unauthorized profile");
+            throw new AccessForbiddenException(
+                    messageSource
+                            .getMessage("comment.forbidden.profile", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase())));
         }
         int isDeleted = repository.deleteByIdAndProfileId(commentId, profileId, LocalDateTime.now(), ProfileRole.ROLE_ADMIN);
         if (isDeleted == 0) {
             log.warn("Comment with id:{} with profile id: {} was not deleted", commentId, profileId);
-            throw new AppBadException("Couldn't delete the comment");
+            throw new AppBadException(
+                    messageSource
+                            .getMessage("comment.delete.failed", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+            );
         }
         log.info("Comment with id:{} with profile id: {} was soft deleted(visible=false)", commentId, profileId);
     }
@@ -108,7 +120,10 @@ public class CommentService {
         Optional<CommentEntity> optional = repository.findByIdAndVisibleTrue(id);
         if (optional.isEmpty()) {
             log.warn("Comment with id:{} not found", id);
-            throw new CommentNotFoundException("Comment not found");
+            throw new CommentNotFoundException(
+                    messageSource
+                            .getMessage("comment.not.found", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+            );
         }
         return optional.get();
     }
