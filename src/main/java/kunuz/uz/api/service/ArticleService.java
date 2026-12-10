@@ -10,9 +10,9 @@ import kunuz.uz.api.entity.ArticleEntity;
 import kunuz.uz.api.enums.ArticleStatus;
 import kunuz.uz.api.enums.Language;
 import kunuz.uz.api.enums.ProfileRole;
+import kunuz.uz.api.exceptions.AccessForbiddenException;
 import kunuz.uz.api.exceptions.ArticleNotFoundException;
 import kunuz.uz.api.exceptions.TooManyRequestException;
-import kunuz.uz.api.exceptions.UnauthorizedProfileException;
 import kunuz.uz.api.mapper.article.ArticleFullMapper;
 import kunuz.uz.api.mapper.article.ArticleShortMapper;
 import kunuz.uz.api.repository.custom.classes.ArticleCustomRepository;
@@ -24,6 +24,7 @@ import kunuz.uz.api.util.SecurityUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.MessageSource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -34,10 +35,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 @Slf4j
@@ -67,6 +65,9 @@ public class ArticleService {
     @Autowired
     private ArticleCustomRepository customRepository;
 
+    @Autowired
+    private MessageSource messageSource;
+
     @Transactional(rollbackFor = {RuntimeException.class})
     public ArticleResponseDTO create(ArticleRequestDTO dto) {
         Long moderatorId = SecurityUtil.currentUserId();
@@ -90,12 +91,13 @@ public class ArticleService {
 
     @Transactional(rollbackFor = {RuntimeException.class})
     public ArticleResponseDTO update(UUID articleId, ArticleRequestDTO dto) {
-
         ArticleEntity existing = getOrThrow(articleId);
         Long moderatorId = SecurityUtil.currentUserId();
         if (!existing.getModeratorId().equals(moderatorId)) {
             log.warn("Unauthorized moderator with id:{} is calling update method of article api", moderatorId);
-            throw new UnauthorizedProfileException("Unauthorized profile");
+            throw new AccessForbiddenException(
+                    messageSource
+                            .getMessage("article.forbidden.profile", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase())));
         }
         log.debug("update() method of article api for article with id:{} and profileId:{} is started", articleId, moderatorId);
         ArticleEntity updated = util.toEntity(dto, existing);
@@ -119,7 +121,9 @@ public class ArticleService {
         Optional<ArticleEntity> optional = repository.findByIdVisibleTrue(id);
         if (optional.isEmpty()) {
             log.warn("Article with id:{} is not found", id);
-            throw new ArticleNotFoundException("Article not found");
+            throw new ArticleNotFoundException(
+                    messageSource
+                            .getMessage("article.not.found", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase())));
         }
         return optional.get();
     }
@@ -134,7 +138,10 @@ public class ArticleService {
         if (!moderatorId.equals(currentProfileId)) {
             if (!publisherId.equals(currentProfileId)) {
                 log.warn("Unauthorized user with id:{} is calling delete method of article api", currentProfileId);
-                throw new UnauthorizedProfileException("Unauthorized profile");
+                throw new AccessForbiddenException(
+                        messageSource
+                                .getMessage("article.forbidden.profile", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+                );
             }
         }
         repository.updateVisibleById(articleId, currentProfileId, LocalDateTime.now());
@@ -149,31 +156,42 @@ public class ArticleService {
         Optional<ArticleShortMapper> optional = repository.findByIdAndVisibleTrue(articleId);
         if (optional.isEmpty()) {
             log.warn("Article with id:{} not found", articleId);
-            throw new ArticleNotFoundException("Article not found");
+            throw new ArticleNotFoundException(
+                    messageSource
+                            .getMessage("article.not.found", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+            );
         }
         ArticleShortMapper existing = optional.get();
 
         List<ProfileRole> rolesOfPublisher = roleService.getAllByProfileId(publisherId);
-        if (rolesOfPublisher.isEmpty()) {
-            log.warn("Unauthorized user with id:{} is calling changeStatusById() method of article api", publisherId);
-            throw new UnauthorizedProfileException("Unauthorized profile");
-        }
         boolean hasPublisherRole = rolesOfPublisher.contains(ProfileRole.ROLE_PUBLISHER);
         if (existing.getPublisherId() != null && !existing.getPublisherId().equals(publisherId) && hasPublisherRole) {
             log.warn("Publisher with id:{} is not the publisher of article with id:{}", publisherId, articleId);
-            throw new IllegalArgumentException("Only the one who published it can change it's status");
+            throw new IllegalArgumentException(
+                    messageSource
+                            .getMessage("article.status.change.not.owner", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+            );
         }
         if (existing.getModeratorId().equals(publisherId) && !hasPublisherRole) {
             log.warn("Moderator with id:{} can't publish the article because he/she is a moderator", publisherId);
-            throw new IllegalArgumentException("Not allowed to publish the article");
+            throw new IllegalArgumentException(
+                    messageSource
+                            .getMessage("article.publish.not.allowed", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+            );
         }
         if (existing.getPublishedDate() == null && status.equals(ArticleStatus.NOT_PUBLISHED)) {
             log.warn("Publisher with id:{} trying to unpublish not published article with id:{}", publisherId, articleId);
-            throw new IllegalArgumentException("It's already in not published status(it was not published at all)");
+            throw new IllegalArgumentException(
+                    messageSource
+                            .getMessage("article.already.not.published", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+            );
         }
         if (status.equals(ArticleStatus.PUBLISHED) && (existing.getPublishedDate() != null && existing.getStatus().equals(status))) {
             log.warn("Publisher with id:{} trying to publish already published article with id:{}", publisherId, articleId);
-            throw new IllegalArgumentException("Article is already published");
+            throw new IllegalArgumentException(
+                    messageSource
+                            .getMessage("article.already.published", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+            );
         }
         if (status.equals(ArticleStatus.PUBLISHED) && (existing.getPublishedDate() == null || existing.getStatus().equals(ArticleStatus.NOT_PUBLISHED))) {
             repository.updateStatusById(status, publisherId, LocalDateTime.now(), articleId);
@@ -181,6 +199,67 @@ public class ArticleService {
             repository.updateStatusById(status, publisherId, null, articleId);
         }
         log.info("Status of article with id:{} is changed to:{} by publisher with id:{}", articleId, status.name(), publisherId);
+    }
+
+    @Transactional(rollbackFor = {RuntimeException.class})
+    public void incrementViewIfUnique(UUID articleId, String clientIp) {
+        Long userId = SecurityUtil.currentUserId();
+        log.debug("incrementViewIfUnique() method of article api for article with id:{} and clientIp:{} is started", articleId, getClientIpOrUserId(userId, clientIp));
+        String key = "article:view:" + articleId + ":" + getClientIpOrUserId(userId, clientIp);
+        try {
+            boolean saved = redisService.saveIfAbsent(key, LocalDateTime.now().toString(), Duration.ofHours(24));
+            if (!saved) {
+                return;
+            }
+        } catch (RedisConnectionFailureException e) {
+            log.error("Failed to check/save unique view key in Redis for articleId={}, skipping view increment. Reason:{}", articleId, e.getMessage());
+            return;
+        }
+
+        int updated = repository.increaseViewCount(articleId);
+        if (updated == 0) {
+            try {
+                redisService.delete(key);
+            } catch (Exception e) {
+                log.warn("Failed to rollback Redis view key={} after articleId={} was not found", key, articleId, e);
+            }
+        }
+    }
+
+    private String getClientIpOrUserId(Long userId, String clientIp) {
+        return userId == null ? clientIp : String.valueOf(userId);
+    }
+
+    @Transactional(rollbackFor = {RuntimeException.class})
+    public void incrementShareCount(UUID articleId, String clientIp) {
+        Long userId = SecurityUtil.currentUserId();
+        log.debug("incrementShaerCount() method of article api for article with id:{} anc clientIp:{} is started", articleId, getClientIpOrUserId(userId, clientIp));
+        String key = "article:share:" + articleId + ":" + getClientIpOrUserId(userId, clientIp);
+
+        try {
+            String sharedCountStr = redisService.get(key);
+            if (sharedCountStr != null) {
+                if (Long.parseLong(sharedCountStr) == 5) {
+                    log.warn("Client with ip:{} made too many requests to share the article with id:{}", getClientIpOrUserId(userId, clientIp), articleId);
+                    throw new TooManyRequestException(
+                            messageSource
+                                    .getMessage("article.share.too.many.requests", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+                    );
+                }
+            }
+            redisService.increment(key, Duration.ofHours(1));
+        } catch (RedisConnectionFailureException e) {
+            log.error("Failed to check/save share key in Redis for articleId={}, skipping sharing. Reason:{}", articleId, e.getMessage());
+            return;
+        }
+        int updated = repository.increaseShareCount(articleId);
+        if (updated == 0) {
+            try {
+                redisService.delete(key);
+            } catch (Exception e) {
+                log.warn("Failed to rollback Redis view key={} after articleId={} was not found", key, articleId, e);
+            }
+        }
     }
 
     public Page<ArticleShortInfo> getBySectionId(int page, int size, Integer sectionId) {
@@ -254,7 +333,10 @@ public class ArticleService {
         Language language = LanguageUtil.currentLang();
         Optional<ArticleFullMapper> optional = repository.findByIdAndLang(articleId, language.name());
         if (optional.isEmpty()) {
-            throw new ArticleNotFoundException("Given article with given language was not found");
+            throw new ArticleNotFoundException(
+                    messageSource
+                            .getMessage("article.not.found", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+            );
         }
         ArticleFullMapper mapper = optional.get();
         ArticleFullInfo info = toFullInfo(mapper);
@@ -295,63 +377,6 @@ public class ArticleService {
         return new PageImpl<>(toShortInfoList(entities.getContent()), entities.getPageable(), entities.getTotalElements());
     }
 
-    @Transactional(rollbackFor = {RuntimeException.class})
-    public void incrementViewIfUnique(UUID articleId, String clientIp) {
-        Long userId = SecurityUtil.currentUserId();
-        log.debug("incrementViewIfUnique() method of article api for article with id:{} and clientIp:{} is started", articleId, getClientIpOrUserId(userId, clientIp));
-        String key = "article:view:" + articleId + ":" + getClientIpOrUserId(userId, clientIp);
-        try {
-            boolean saved = redisService.saveIfAbsent(key, LocalDateTime.now().toString(), Duration.ofHours(24));
-            if (!saved) {
-                return;
-            }
-        } catch (RedisConnectionFailureException e) {
-            log.error("Failed to check/save unique view key in Redis for articleId={}, skipping view increment. Reason:{}", articleId, e.getMessage());
-            return;
-        }
-
-        int updated = repository.increaseViewCount(articleId);
-        if (updated == 0) {
-            try {
-                redisService.delete(key);
-            } catch (Exception e) {
-                log.warn("Failed to rollback Redis view key={} after articleId={} was not found", key, articleId, e);
-            }
-        }
-    }
-
-    private String getClientIpOrUserId(Long userId, String clientIp){
-        return userId == null ? clientIp : String.valueOf(userId);
-    }
-
-    @Transactional(rollbackFor = {RuntimeException.class})
-    public void incrementShareCount(UUID articleId, String clientIp) {
-        Long userId = SecurityUtil.currentUserId();
-        log.debug("incrementShaerCount() method of article api for article with id:{} anc clientIp:{} is started", articleId, getClientIpOrUserId(userId, clientIp));
-        String key = "article:share:" + articleId + ":" + getClientIpOrUserId(userId, clientIp);
-
-        try {
-            String sharedCountStr = redisService.get(key);
-            if (sharedCountStr != null) {
-                if (Long.parseLong(sharedCountStr) == 5) {
-                    log.warn("Client with ip:{} made too many requests to share the article with id:{}", getClientIpOrUserId(userId, clientIp), articleId);
-                    throw new TooManyRequestException("Sharing is temporarily not allowed");
-                }
-            }
-            redisService.increment(key, Duration.ofHours(1));
-        } catch (RedisConnectionFailureException e) {
-            log.error("Failed to check/save share key in Redis for articleId={}, skipping sharing. Reason:{}", articleId, e.getMessage());
-            return;
-        }
-        int updated = repository.increaseShareCount(articleId);
-        if (updated == 0) {
-            try {
-                redisService.delete(key);
-            } catch (Exception e) {
-                log.warn("Failed to rollback Redis view key={} after articleId={} was not found", key, articleId, e);
-            }
-        }
-    }
 
     public List<ArticleShortInfo> get4MostReadExcept(UUID articleId) {
         Language language = LanguageUtil.currentLang();

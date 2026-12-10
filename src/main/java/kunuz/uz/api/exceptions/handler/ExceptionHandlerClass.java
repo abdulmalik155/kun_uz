@@ -192,10 +192,10 @@ public class ExceptionHandlerClass extends ResponseEntityExceptionHandler {
     public ResponseEntity<Object> handleSectionNotFoundException(SectionNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
-    @ExceptionHandler(value = CategoryNotFoundException.class)
+    /*@ExceptionHandler(value = CategoryNotFoundException.class)
     public ResponseEntity<Object> handleCategoryNotFoundException(CategoryNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
-    }
+    }*/
     @ExceptionHandler(value = RegionExistsException.class)
     public ResponseEntity<Object> handleRegionExistsException(RegionExistsException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());

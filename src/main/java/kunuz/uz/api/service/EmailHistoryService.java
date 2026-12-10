@@ -97,7 +97,4 @@ public class EmailHistoryService {
         repository.deleteByEmail(toAccount);
     }
 
-//    public List<EmailHistoryResponseDTO> getByEmailAndTime(String toAccount, LocalDateTime now) {
-//        return toDtoList(repository.findAllByEmailAndTime(toAccount,now);
-//    }
 }
