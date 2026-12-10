@@ -10,14 +10,17 @@ import kunuz.uz.api.exceptions.region.RegionExistsException;
 import kunuz.uz.api.exceptions.region.RegionNotFoundException;
 import kunuz.uz.api.mapper.region.RegionShort;
 import kunuz.uz.api.repository.interfaces.RegionRepository;
+import kunuz.uz.api.util.LanguageUtil;
 import kunuz.uz.api.util.RegionUtil;
 import kunuz.uz.api.util.SecurityUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 @Service
@@ -29,6 +32,9 @@ public class RegionService {
 
     @Autowired
     private RegionUtil util;
+
+    @Autowired
+    private MessageSource messageSource;
 
     public RegionResponseDTO create(RegionRequestDTO newDto) {
         Long adminId = SecurityUtil.currentUserId();
@@ -48,7 +54,10 @@ public class RegionService {
         RegionEntity existing = getOrThrow(regionId);
         if (!existing.getAdminId().equals(adminId)) {
             log.warn("Admin with id:{} is not the creator of region with id:{}", adminId, existing.getId());
-            throw new AccessForbiddenException("Unauthorized to make changes to this region");
+            throw new AccessForbiddenException(
+                    messageSource
+                            .getMessage("region.forbidden.update", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+            );
         }
         existing.setUpdatedDate(LocalDateTime.now());
         RegionEntity updated = repository.save(util.toEntity(dto, existing));
@@ -62,7 +71,10 @@ public class RegionService {
         RegionEntity existing = getOrThrow(id);
         if (!existing.getAdminId().equals(adminId)) {
             log.warn("Admin with id:{} is not the creator of region with id:{}", adminId, existing.getId());
-            throw new AccessForbiddenException("Unauthorized to delete this region");
+            throw new AccessForbiddenException(
+                    messageSource
+                            .getMessage("region.forbidden.delete", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+            );
         }
         repository.updateVisibleById(id, LocalDateTime.now());
         log.info("Region with id:{} was soft deleted (visible=false) by admin with id:{}", existing.getId(), adminId);
@@ -85,7 +97,10 @@ public class RegionService {
         Optional<RegionEntity> optional = repository.findById(id);
         if (optional.isEmpty()) {
             log.warn("Couldn't find region with id:{}", id);
-            throw new RegionNotFoundException("Region not found");
+            throw new RegionNotFoundException(
+                    messageSource
+                            .getMessage("region.not.found", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+            );
         }
         return optional.get();
     }
@@ -95,12 +110,18 @@ public class RegionService {
         Optional<RegionEntity> optionalByKey = repository.findByKey(newDto.getKey());
         if (optionalByKey.isPresent()) {
             log.warn("Admin with id:{} is trying to create existing region with key:{}",adminId, newDto.getKey());
-            throw new RegionExistsException("Region already exists");
+            throw new RegionExistsException(
+                    messageSource
+                            .getMessage("region.already.exists", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+            );
         }
         Optional<RegionEntity> optionalOrder = repository.findByOrderNumber(newDto.getOrderNumber());
         if (optionalOrder.isPresent()) {
             log.warn("Admin with id:{} is trying to create existing region with order number:{}",adminId, newDto.getOrderNumber());
-            throw new IllegalArgumentException("This position is taken");
+            throw new IllegalArgumentException(
+                    messageSource
+                            .getMessage("region.position.taken", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+            );
         }
     }
 
@@ -109,12 +130,18 @@ public class RegionService {
         Optional<RegionEntity> optionalKey = repository.findByKey(newDto.getKey());
         if (optionalKey.isPresent() && !optionalKey.get().getId().equals(id)) {
             log.warn("Admin with id:{} is trying to update region with id:{} with existing key:{}",adminId,id,newDto.getKey());
-            throw new AppBadException("Region with given key already exists");
+            throw new AppBadException(
+                    messageSource
+                            .getMessage("region.key.already.exists", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+            );
         }
         Optional<RegionEntity> optionalOrder = repository.findByOrderNumber(newDto.getOrderNumber());
         if (optionalOrder.isPresent() && !optionalOrder.get().getId().equals(id)) {
             log.warn("Admin with id:{} is trying to update region with id:{} with taken order number:{}",adminId,id,newDto.getOrderNumber());
-            throw new IllegalArgumentException("This position is taken");
+            throw new IllegalArgumentException(
+                    messageSource
+                            .getMessage("region.position.taken", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+            );
         }
     }
 
