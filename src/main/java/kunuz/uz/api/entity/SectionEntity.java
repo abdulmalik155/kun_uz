@@ -40,6 +40,18 @@ public class SectionEntity {
     @Column(name = "key", unique = true, nullable = false, columnDefinition = "varchar(255) default 'section'")
     private String key;
 
+    @Column(name = "admin_id")
+    private Long adminId;
+
+    @ManyToOne
+    @JoinColumn(name = "admin_id", insertable = false, updatable = false, nullable = true)
+    private ProfileEntity admin;
+
+    @Column(name = "updated_date")
+    private LocalDateTime updatedDate;
+
+    @Column(name = "deleted_date")
+    private LocalDateTime deletedDate;
 
     @CreationTimestamp
     @Column(name = "created_date", nullable = false)

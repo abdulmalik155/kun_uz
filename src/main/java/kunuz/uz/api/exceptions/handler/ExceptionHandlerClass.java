@@ -2,10 +2,15 @@ package kunuz.uz.api.exceptions.handler;
 
 import io.jsonwebtoken.JwtException;
 import kunuz.uz.api.exceptions.*;
+import kunuz.uz.api.exceptions.category.CategoryExistsException;
 import kunuz.uz.api.exceptions.category.CategoryNotFoundException;
 import kunuz.uz.api.exceptions.profile.PasswordMismatchException;
 import kunuz.uz.api.exceptions.profile.ProfileExistsException;
 import kunuz.uz.api.exceptions.profile.ProfileNotFoundException;
+import kunuz.uz.api.exceptions.region.RegionExistsException;
+import kunuz.uz.api.exceptions.region.RegionNotFoundException;
+import kunuz.uz.api.exceptions.section.SectionExistsException;
+import kunuz.uz.api.exceptions.section.SectionNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.TypeMismatchException;
@@ -176,6 +181,31 @@ public class ExceptionHandlerClass extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(value = CategoryNotFoundException.class)
     public ResponseEntity<Object> handleCategoryNotFoundException(CategoryNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(value = RegionNotFoundException.class)
+    public ResponseEntity<Object> handleRegionNotFoundException(RegionNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+    }
+    @ExceptionHandler(value = SectionNotFoundException.class)
+    public ResponseEntity<Object> handleSectionNotFoundException(SectionNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+    }
+    @ExceptionHandler(value = CategoryNotFoundException.class)
+    public ResponseEntity<Object> handleCategoryNotFoundException(CategoryNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+    }
+    @ExceptionHandler(value = RegionExistsException.class)
+    public ResponseEntity<Object> handleRegionExistsException(RegionExistsException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+    }
+    @ExceptionHandler(value = SectionExistsException.class)
+    public ResponseEntity<Object> handleSectionExistsException(SectionExistsException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+    }
+    @ExceptionHandler(value = CategoryExistsException.class)
+    public ResponseEntity<Object> handleCategoryExistsException(CategoryExistsException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
 

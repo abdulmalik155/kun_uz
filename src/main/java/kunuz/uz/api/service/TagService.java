@@ -4,6 +4,7 @@ import kunuz.uz.api.dto.request.TagRequestDTO;
 import kunuz.uz.api.dto.response.TagShortDTO;
 import kunuz.uz.api.entity.TagEntity;
 import kunuz.uz.api.repository.interfaces.TagRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -11,6 +12,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 @Service
+@Slf4j
 public class TagService {
 
     @Autowired

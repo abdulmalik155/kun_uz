@@ -9,6 +9,7 @@ import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.PagingAndSortingRepository;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -40,9 +41,10 @@ public interface CategoryRepository extends CrudRepository<CategoryEntity, Integ
     @Modifying
     @Transactional
     @Query(value = "UPDATE CategoryEntity c " +
-            "SET c.visible = FALSE " +
+            "SET c.visible = FALSE, " +
+            " c.deletedDate = ?2 " +
             "WHERE c.id = ?1")
-    void updateVisibleById(Integer id);
+    void updateVisibleById(Integer id, LocalDateTime deletedDate);
 
     Optional<CategoryEntity> findByOrderNumber(Integer orderNumber);
 

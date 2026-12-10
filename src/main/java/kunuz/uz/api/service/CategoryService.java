@@ -50,7 +50,7 @@ public class CategoryService {
         Long creatorId = SecurityUtil.currentUserId();
         if (!existingEntity.getCreatorId().equals(creatorId)) {
             log.warn("Unauthorized profile with id:{} trying to update category with id:{}", creatorId, existingEntity.getId());
-            throw new UnauthorizedProfileException("Unauthorized profile");
+            throw new AccessForbiddenException("Unauthorized profile");
         }
         existingEntity.setUpdatedDate(LocalDateTime.now());
         CategoryEntity updatedEntity = repository.save(util.toEntity(newDto, existingEntity));
@@ -68,7 +68,7 @@ public class CategoryService {
             log.warn("Profile with id:{} is not the owner of category with id:{}", creatorId, id);
             throw new AccessForbiddenException("Unauthorized to make changes");
         }
-        repository.updateVisibleById(id);
+        repository.updateVisibleById(id,LocalDateTime.now());
         log.info("Category with id:{} is soft deleted (visible=false) by profile with id:{}", id, creatorId);
     }
 

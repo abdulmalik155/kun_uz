@@ -50,10 +50,10 @@ public class ProfileEntity {
     @Column(name = "created_date", nullable = false)
     private LocalDateTime createdDate;
 
-    @Column(name = "updated_date", nullable = false)
+    @Column(name = "updated_date")
     private LocalDateTime updatedDate;
 
-    @Column(name = "deleted_date", nullable = false)
+    @Column(name = "deleted_date")
     private LocalDateTime deletedDate;
 
     @Column(name = "photo_id")

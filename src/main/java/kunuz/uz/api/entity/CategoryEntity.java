@@ -45,6 +45,9 @@ public class CategoryEntity {
     @Column(name = "updated_date")
     private LocalDateTime updatedDate;
 
+    @Column(name = "deleted_date")
+    private LocalDateTime deletedDate;
+
     @CreationTimestamp
     @Column(name = "created_date", nullable = false)
     private LocalDateTime createdDate;

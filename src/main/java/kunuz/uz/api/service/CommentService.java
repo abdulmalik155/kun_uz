@@ -6,7 +6,9 @@ import kunuz.uz.api.dto.response.*;
 import kunuz.uz.api.entity.CommentEntity;
 import kunuz.uz.api.enums.Language;
 import kunuz.uz.api.enums.ProfileRole;
+import kunuz.uz.api.exceptions.AccessForbiddenException;
 import kunuz.uz.api.exceptions.AppBadException;
+import kunuz.uz.api.exceptions.CommentNotFoundException;
 import kunuz.uz.api.mapper.comment.CommentShortMapper;
 import kunuz.uz.api.repository.custom.classes.CommentCustomRepository;
 import kunuz.uz.api.repository.interfaces.CommentRepository;
@@ -25,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Slf4j
@@ -72,22 +75,44 @@ public class CommentService {
     @Transactional(rollbackFor = {Exception.class})
     public void update(CommentRequestDTO dto) {
         Long profileId = SecurityUtil.currentUserId();
+        CommentEntity entity = getOrThrow(dto.commentId());
+        if (!entity.getProfileId().equals(profileId)) {
+            log.warn("Profile with id:{} is not the creator of comment with id:{}", profileId, dto.commentId());
+            throw new AccessForbiddenException("Unauthorized profile");
+        }
         int updated = repository.updateComment(dto.content(), dto.articleId(), profileId, dto.commentId(), LocalDateTime.now());
         if (updated == 0) {
-            log.warn("Comment {} with profile {} was not updated", dto.commentId(), profileId);
+            log.warn("Comment with id:{} with profile id:{} was not updated", dto.commentId(), profileId);
             throw new AppBadException("Couldn't update comment");
         }
+        log.info("Comment with id:{} with profile id:{} was updated", dto.commentId(), profileId);
     }
 
     @Transactional(rollbackFor = {Exception.class})
     public void delete(Integer commentId) {
         Long profileId = SecurityUtil.currentUserId();
+        CommentEntity entity = getOrThrow(commentId);
+        if (!entity.getProfileId().equals(profileId)) {
+            log.warn("Profile with id:{} is not the creator of Comment with id:{}", profileId, commentId);
+            throw new AccessForbiddenException("Unauthorized profile");
+        }
         int isDeleted = repository.deleteByIdAndProfileId(commentId, profileId, LocalDateTime.now(), ProfileRole.ROLE_ADMIN);
         if (isDeleted == 0) {
-            log.warn("Comment {} with profile {} was not deleted", dto.commentId(), profileId);
+            log.warn("Comment with id:{} with profile id: {} was not deleted", commentId, profileId);
             throw new AppBadException("Couldn't delete the comment");
         }
+        log.info("Comment with id:{} with profile id: {} was soft deleted(visible=false)", commentId, profileId);
     }
+
+    private CommentEntity getOrThrow(Integer id) {
+        Optional<CommentEntity> optional = repository.findByIdAndVisibleTrue(id);
+        if (optional.isEmpty()) {
+            log.warn("Comment with id:{} not found", id);
+            throw new CommentNotFoundException("Comment not found");
+        }
+        return optional.get();
+    }
+
 
     public Page<CommentShortInfo> paging(int page, int size, UUID articleId) {
         page = PaginationUtil.check(page, size);

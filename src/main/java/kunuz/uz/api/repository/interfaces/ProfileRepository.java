@@ -28,7 +28,7 @@ public interface ProfileRepository extends CrudRepository<ProfileEntity, Long>, 
 
     @Transactional
     @Modifying
-    @Query(value = "UPDATE ProfileEntity AS p SET p.visible = FALSE, p.deletedDate = ?1 WHERE p.id = ?1")
+    @Query(value = "UPDATE ProfileEntity AS p SET p.visible = FALSE, p.deletedDate = ?2 WHERE p.id = ?1")
     void updateVisibleById(Long id, LocalDateTime deletedDate);
 
     @Query(value = "SELECT p FROM ProfileEntity AS p INNER JOIN FETCH p.roleList WHERE p.visible = TRUE AND p.adminId = ?1 ")
