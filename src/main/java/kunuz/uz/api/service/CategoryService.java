@@ -11,14 +11,17 @@ import kunuz.uz.api.exceptions.category.CategoryNotFoundException;
 import kunuz.uz.api.mapper.category.CategoryShort;
 import kunuz.uz.api.repository.interfaces.CategoryRepository;
 import kunuz.uz.api.util.CategoryUtil;
+import kunuz.uz.api.util.LanguageUtil;
 import kunuz.uz.api.util.SecurityUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 @Service
@@ -30,6 +33,9 @@ public class CategoryService {
 
     @Autowired
     private CategoryUtil util;
+
+    @Autowired
+    private MessageSource messageSource;
 
     @Transactional
     public CategoryResponseDTO create(CategoryRequestDTO newDto) {
@@ -50,7 +56,10 @@ public class CategoryService {
         Long creatorId = SecurityUtil.currentUserId();
         if (!existingEntity.getCreatorId().equals(creatorId)) {
             log.warn("Unauthorized profile with id:{} trying to update category with id:{}", creatorId, existingEntity.getId());
-            throw new AccessForbiddenException("Unauthorized profile");
+            throw new AccessForbiddenException(
+                    messageSource
+                            .getMessage("category.forbidden.profile",null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+            );
         }
         existingEntity.setUpdatedDate(LocalDateTime.now());
         CategoryEntity updatedEntity = repository.save(util.toEntity(newDto, existingEntity));
@@ -66,7 +75,9 @@ public class CategoryService {
         CategoryEntity existing = getEntityOrThrow(id);
         if (!existing.getCreatorId().equals(creatorId)) {
             log.warn("Profile with id:{} is not the owner of category with id:{}", creatorId, id);
-            throw new AccessForbiddenException("Unauthorized to make changes");
+            throw new AccessForbiddenException(
+                    messageSource
+                            .getMessage("category.forbidden.changes",null, Locale.of(LanguageUtil.currentLang().name().toLowerCase())));
         }
         repository.updateVisibleById(id,LocalDateTime.now());
         log.info("Category with id:{} is soft deleted (visible=false) by profile with id:{}", id, creatorId);
@@ -88,30 +99,50 @@ public class CategoryService {
         Optional<CategoryEntity> optional = repository.findById(id);
         if (optional.isEmpty()) {
             log.warn("Category with id:{} not found", id);
-            throw new CategoryNotFoundException("Category not found");
+            throw new CategoryNotFoundException(
+                    messageSource
+                            .getMessage("category.not.found",null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+            );
         }
         return optional.get();
     }
 
     private void checkKeyAndOrder(CategoryRequestDTO newDto) {
+        Long adminId = SecurityUtil.currentUserId();
         Optional<CategoryEntity> optionalByKey = repository.findByKey(newDto.getKey());
         if (optionalByKey.isPresent()) {
-            throw new CategoryExistsException("Category exists");
+            log.warn("Admin with id:{} is trying to create existing category with key:{}", adminId, newDto.getKey());
+            throw new CategoryExistsException(
+                    messageSource
+                            .getMessage("category.already.exists",null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+            );
         }
         Optional<CategoryEntity> optionalByOrder = repository.findByOrderNumber(newDto.getOrderNumber());
         if (optionalByOrder.isPresent()) {
-            throw new IllegalArgumentException("This position is taken");
+            log.warn("Admin with id:{} is trying to create existing category with order number:{}",adminId, newDto.getOrderNumber());
+            throw new IllegalArgumentException(
+                    messageSource
+                            .getMessage("category.position.taken",null, Locale.of(LanguageUtil.currentLang().name().toLowerCase())));
         }
     }
 
     private void checkKeyAndOrder(Integer id, CategoryRequestDTO newDto) {
+        Long adminId = SecurityUtil.currentUserId();
         Optional<CategoryEntity> optionalByKey = repository.findByKey(newDto.getKey());
         if (optionalByKey.isPresent() && !optionalByKey.get().getId().equals(id)) {
-            throw new CategoryExistsException("Category exists");
+            log.warn("Admin with id:{} is trying to update category with id:{} with existing key:{}",adminId,id,newDto.getKey());
+            throw new CategoryExistsException(
+                    messageSource
+                            .getMessage("category.already.exists",null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+            );
         }
         Optional<CategoryEntity> optionalByOrder = repository.findByOrderNumber(newDto.getOrderNumber());
         if (optionalByOrder.isPresent() && !optionalByOrder.get().getId().equals(id)) {
-            throw new IllegalArgumentException("This position is taken");
+            log.warn("Admin with id:{} is trying to update category with id:{} with taken order number:{}",adminId,id,newDto.getOrderNumber());
+            throw new IllegalArgumentException(
+                    messageSource
+                            .getMessage("category.position.taken",null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+            );
         }
     }
 
