@@ -35,7 +35,7 @@ public class CategoryEntity {
     @Column(name = "key", unique = true, nullable = false, columnDefinition = "varchar(255) default 'category'")
     private String key;
 
-    @Column(name = "creator_id")
+    @Column(name = "creator_id", nullable = false)
     private Long creatorId;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -49,6 +49,6 @@ public class CategoryEntity {
     private LocalDateTime deletedDate;
 
     @CreationTimestamp
-    @Column(name = "created_date", nullable = false)
+    @Column(name = "created_date", nullable = false, updatable = false)
     private LocalDateTime createdDate;
 }

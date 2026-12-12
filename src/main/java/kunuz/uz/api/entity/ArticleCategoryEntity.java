@@ -18,14 +18,14 @@ public class ArticleCategoryEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column(name = "article_id")
+    @Column(name = "article_id", nullable = false)
     private UUID articleId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "article_id", insertable = false, updatable = false, nullable = false)
     private ArticleEntity article;
 
-    @Column(name = "category_id")
+    @Column(name = "category_id", nullable = false)
     private Integer categoryId;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -33,6 +33,6 @@ public class ArticleCategoryEntity {
     private CategoryEntity category;
 
     @CreationTimestamp
-    @Column(name = "created_date", nullable = false)
+    @Column(name = "created_date", nullable = false, updatable = false)
     private LocalDateTime createdDate;
 }

@@ -17,13 +17,13 @@ public class EmailHistoryEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "message")
+    @Column(name = "message", nullable = false)
     private String message;
 
-    @Column(name = "body", columnDefinition = "text")
+    @Column(name = "body", columnDefinition = "text",nullable = false)
     private String body;
 
-    @Column(name = "email")
+    @Column(name = "email",nullable = false)
     private String email;
 
     @CreationTimestamp

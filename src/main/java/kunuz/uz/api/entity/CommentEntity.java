@@ -21,13 +21,13 @@ public class CommentEntity {
     @Column(name = "updated_date")
     private LocalDateTime updatedDate;
 
-    @Column(name = "like_count", columnDefinition = "bigInt default 0")
+    @Column(name = "like_count", columnDefinition = "bigInt default 0", nullable = false)
     private Long likeCount = 0L;
 
-    @Column(name = "dislike_count", columnDefinition = "bigInt default 0")
+    @Column(name = "dislike_count", columnDefinition = "bigInt default 0", nullable = false)
     private Long dislikeCount = 0L;
 
-    @Column(name = "profile_id")
+    @Column(name = "profile_id", nullable = false)
     private Long profileId;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -47,7 +47,7 @@ public class CommentEntity {
     @Column(name = "content", nullable = false, columnDefinition = "text")
     private String content;
 
-    @Column(name = "article_id")
+    @Column(name = "article_id", nullable = false)
     private UUID articleId;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -65,7 +65,7 @@ public class CommentEntity {
     private Boolean visible = Boolean.TRUE;
 
     @CreationTimestamp
-    @Column(name = "created_date", nullable = false)
+    @Column(name = "created_date", nullable = false, updatable = false)
     private LocalDateTime createdDate;
 
 

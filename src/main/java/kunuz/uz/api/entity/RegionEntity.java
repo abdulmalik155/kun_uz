@@ -37,11 +37,11 @@ public class RegionEntity {
     @Column(name = "key", unique = true, nullable = false, columnDefinition = "varchar(255) default 'region'")
     private String key;
 
-    @Column(name = "admin_id")
+    @Column(name = "admin_id", nullable = false)
     private Long adminId;
 
     @ManyToOne
-    @JoinColumn(name = "admin_id", insertable = false, updatable = false, nullable = true)
+    @JoinColumn(name = "admin_id", insertable = false, updatable = false, nullable = false)
     private ProfileEntity admin;
 
     @Column(name = "updated_date")

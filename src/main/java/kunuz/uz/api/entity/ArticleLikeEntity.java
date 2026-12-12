@@ -19,14 +19,14 @@ public class ArticleLikeEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column(name = "profile_id")
+    @Column(name = "profile_id", nullable = false)
     private Long profileId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "profile_id", insertable = false, updatable = false, nullable = false)
     private ProfileEntity profile;
 
-    @Column(name = "article_id")
+    @Column(name = "article_id", nullable = false)
     private UUID articleId;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -41,6 +41,6 @@ public class ArticleLikeEntity {
     @Column(name = "created_date", nullable = false, updatable = false)
     private LocalDateTime createdDate;
 
-    @Column(name = "visible", columnDefinition = "boolean default true")
+    @Column(name = "visible", columnDefinition = "boolean default true", nullable = false)
     private Boolean visible = Boolean.TRUE;
 }

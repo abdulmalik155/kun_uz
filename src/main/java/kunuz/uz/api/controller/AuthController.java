@@ -6,7 +6,6 @@ import kunuz.uz.api.dto.AuthorizationDTO;
 import kunuz.uz.api.dto.ConfirmationDTO;
 import kunuz.uz.api.dto.request.RegistrationDTO;
 import kunuz.uz.api.dto.response.AuthResponseDTO;
-import kunuz.uz.api.dto.response.ProfileResponseDTO;
 import kunuz.uz.api.dto.response.TokenDTO;
 import kunuz.uz.api.service.AuthService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping(value = "/api/v1/auth")
+
 public class AuthController {
 
     @Autowired

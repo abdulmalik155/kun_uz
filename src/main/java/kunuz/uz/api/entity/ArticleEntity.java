@@ -52,7 +52,7 @@ public class ArticleEntity {
     @JoinColumn(name = "region_id", insertable = false, updatable = false, nullable = false)
     private RegionEntity region;
 
-    @Column(name = "moderator_id")
+    @Column(name = "moderator_id", nullable = false)
     private Long moderatorId;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -74,7 +74,7 @@ public class ArticleEntity {
     private Integer readTime = 0;
 
     @CreationTimestamp
-    @Column(name = "created_date", nullable = false)
+    @Column(name = "created_date", nullable = false, updatable = false)
     private LocalDateTime createdDate;
 
     @Column(name = "published_date")

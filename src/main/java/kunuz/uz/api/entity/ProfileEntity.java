@@ -30,7 +30,7 @@ public class ProfileEntity {
     @Column(name = "surname", columnDefinition = "varchar(255) default 'Examplebekov'")
     private String surname = "Examplebekov";
 
-    @Column(name = "username")
+    @Column(name = "username", nullable = false)
     private String username;
 
     @Column(name = "password", nullable = false)
@@ -59,11 +59,16 @@ public class ProfileEntity {
     @Column(name = "photo_id")
     private String photoId;
 
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "photo_id", nullable = false, updatable = false, insertable = false)
+    private AttachEntity photo;
+
     @Column(name = "admin_id")
     private Long adminId;
 
     @ManyToOne
-    @JoinColumn(name = "admin_id", insertable = false, updatable = false, nullable = true)
+    @JoinColumn(name = "admin_id", insertable = false, updatable = false, nullable = false)
     private ProfileEntity admin;
 
     public List<ProfileRole> getRoles() {

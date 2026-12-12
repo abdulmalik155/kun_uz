@@ -28,7 +28,7 @@ public class AttachEntity {
     @Column(name = "extension", nullable = false)
     private String extension;
 
-    @Column(name = "creator_id")
+    @Column(name = "creator_id", nullable = false)
     private Long creatorId;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -37,7 +37,7 @@ public class AttachEntity {
 
 
     @CreationTimestamp
-    @Column(name = "created_date")
+    @Column(name = "created_date",nullable = false, updatable = false)
     private LocalDateTime createdDate;
 
 

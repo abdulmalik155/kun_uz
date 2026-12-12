@@ -16,14 +16,14 @@ public class ArticleTagEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column(name = "article_id")
+    @Column(name = "article_id", nullable = false)
     private UUID articleId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "article_id", insertable = false, updatable = false, nullable = false)
     private ArticleEntity article;
 
-    @Column(name = "tag_id")
+    @Column(name = "tag_id", nullable = false)
     private Integer tagId;
 
     @ManyToOne(fetch = FetchType.LAZY)
