@@ -2,7 +2,7 @@
 -- Name: like_transaction_comment(bigint, integer, character varying); Type: PROCEDURE; Schema: public; Owner: -
 --
 
-CREATE PROCEDURE public.like_transaction_comment(IN lt_profile_id bigint, IN lt_comment_id integer, IN lt_emotion character varying)
+CREATE OR REPLACE PROCEDURE public.like_transaction_comment(IN lt_profile_id bigint, IN lt_comment_id integer, IN lt_emotion character varying)
     LANGUAGE plpgsql
     AS $$
 
@@ -42,7 +42,7 @@ input_like_status := UPPER(trim(lt_emotion));
 
 		if not found then
 
-		    raise exception 'No such post with id %', lt_comment_id
+		    raise exception 'No such comment with id %', lt_comment_id
 
 				using errcode = 'P0012';
 

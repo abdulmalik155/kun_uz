@@ -23,7 +23,7 @@ import java.util.Arrays;
 
 @Configuration
 @EnableWebSecurity
-//@EnableMethodSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
 
     private final UserDetailsService userDetailsService;
@@ -39,10 +39,27 @@ public class SecurityConfig {
         this.passwordEncoder = passwordEncoder;
         this.exceptionResolver = exceptionResolver;
     }
+    // "/api/v1/auth/**",
+    //            "/api/v1/attach/upload",
+    //            "/api/v1/attach/open/**",
+    //            "/api/v1/attach/download/**",
+    //            "/api/v1/category/lang",
+    //            "/api/v1/region/lang",
+    //            "/api/v1/article/section/*",
+    //            "/api/v1/article/last-12",
+    //            "/api/v1/article/by-category/**",
+    //            "/api/v1/article/by-region/**",
+    //            "/api/v1/article/detail/*",
+    //            "/api/v1/article/section-small/*",
+    //            "/api/v1/article/most-read/*",
+    //            "/api/v1/article/view-count/*",
+    //            "/api/v1/article/shared-count/*",
+    //            "/api/v1/article/filter",
 
     public static final String[] AUTH_WHITELIST = {
-            "/api/v1/auth/login",
-            "/api/v1/auth/registration",
+            "/api/v1/auth/**",
+            "/api/v1/attach/open/*",
+            "/api/v1/attach/download/*",
             "/api/v1/article/{id}/view",
             "/api/v1/article/{id}/share",
             "/swagger-ui/**",
