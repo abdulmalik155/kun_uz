@@ -31,6 +31,7 @@ public class ArticleController {
     @Autowired
     private ArticleService service;
 
+    @PreAuthorize(value = "hasRole('MODERATOR')")
     @PostMapping(value = "/create")
     public ResponseEntity<ArticleResponseDTO> create(@RequestBody ArticleRequestDTO dto) {
         ArticleResponseDTO responseDTO = service.create(dto);
@@ -38,18 +39,21 @@ public class ArticleController {
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
     }
 
+    @PreAuthorize(value = "hasRole('MODERATOR')")
     @PutMapping(value = "/update/{id}")
     public ResponseEntity<ArticleResponseDTO> update(@PathVariable(value = "id") UUID articleId,
                                                      @RequestBody ArticleRequestDTO dto) {
         return ResponseEntity.ok(service.update(articleId, dto));
     }
 
+    @PreAuthorize(value = "hasRole('MODERATOR')")
     @DeleteMapping(value = "/delete/{id}")
     public ResponseEntity<?> delete(@PathVariable("id") UUID id) {
         service.delete(id);
         return ResponseEntity.ok().build();
     }
 
+    @PreAuthorize(value = "hasRole('PUBLISHER')")
     @PutMapping(value = "/status/{id}")
     public ResponseEntity<?> changeStatusById(@PathVariable(value = "id") UUID articleId,
                                               @RequestParam(value = "status") ArticleStatus status) {
@@ -129,6 +133,7 @@ public class ArticleController {
         return ResponseEntity.ok(shortInfoPage);
     }
 
+    @PreAuthorize(value = "hasRole('MODERATOR')")
     @PostMapping(value = "/filter/moderator")
     public ResponseEntity<Page<ArticleShortInfo>> filterForModerator(@RequestBody ArticleFilterDTOForModerator filterDTO,
                                                                      @RequestParam(value = "page", defaultValue = "1") int page,
@@ -136,6 +141,7 @@ public class ArticleController {
         return ResponseEntity.ok(service.filterForModerator(filterDTO, page, size));
     }
 
+    @PreAuthorize(value = "hasRole('PUBLISHER')")
     @PostMapping(value = "/filter/publisher")
     public ResponseEntity<Page<ArticleShortInfo>> filterForPublisher(@RequestBody ArticleFilterDTOForPublisher filterDTO,
                                                                      @RequestParam(value = "page", defaultValue = "1") int page,

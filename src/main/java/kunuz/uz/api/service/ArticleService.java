@@ -133,16 +133,13 @@ public class ArticleService {
         log.debug("Delete method of article api for article with id:{} is started", articleId);
         ArticleEntity entity = getOrThrow(articleId);
         Long moderatorId = entity.getModeratorId();
-        Long publisherId = entity.getPublisherId();
         Long currentProfileId = SecurityUtil.currentUserId();
         if (!moderatorId.equals(currentProfileId)) {
-            if (!publisherId.equals(currentProfileId)) {
-                log.warn("Unauthorized user with id:{} is calling delete method of article api", currentProfileId);
-                throw new AccessForbiddenException(
-                        messageSource
-                                .getMessage("article.forbidden.profile", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
-                );
-            }
+            log.warn("Unauthorized user with id:{} is calling delete method of article api", currentProfileId);
+            throw new AccessForbiddenException(
+                    messageSource
+                            .getMessage("article.forbidden.profile", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+            );
         }
         repository.updateVisibleById(articleId, currentProfileId, LocalDateTime.now());
         log.info("Article with id:{} is deleted(visible=false) by moderator with id:{}", articleId, currentProfileId);
