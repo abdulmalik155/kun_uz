@@ -58,7 +58,7 @@ public class CategoryService {
             log.warn("Unauthorized profile with id:{} trying to update category with id:{}", creatorId, existingEntity.getId());
             throw new AccessForbiddenException(
                     messageSource
-                            .getMessage("category.forbidden.profile",null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+                            .getMessage("category.forbidden.profile",null, LanguageUtil.currentLocale())
             );
         }
         existingEntity.setUpdatedDate(LocalDateTime.now());
@@ -77,7 +77,7 @@ public class CategoryService {
             log.warn("Profile with id:{} is not the owner of category with id:{}", creatorId, id);
             throw new AccessForbiddenException(
                     messageSource
-                            .getMessage("category.forbidden.changes",null, Locale.of(LanguageUtil.currentLang().name().toLowerCase())));
+                            .getMessage("category.forbidden.changes",null, LanguageUtil.currentLocale()));
         }
         repository.updateVisibleById(id,LocalDateTime.now());
         log.info("Category with id:{} is soft deleted (visible=false) by profile with id:{}", id, creatorId);
@@ -87,7 +87,8 @@ public class CategoryService {
         return util.toDtoList(repository.allSortedByOrder());
     }
 
-    public List<CategoryShort> allByLanguage(Language language) {
+    public List<CategoryShort> allByLanguage() {
+        Language language = LanguageUtil.currentLang();
         if (language == null) {
             throw new IllegalArgumentException("Language of category name can not be empty");
         }
@@ -101,7 +102,7 @@ public class CategoryService {
             log.warn("Category with id:{} not found", id);
             throw new CategoryNotFoundException(
                     messageSource
-                            .getMessage("category.not.found",null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+                            .getMessage("category.not.found",null, LanguageUtil.currentLocale())
             );
         }
         return optional.get();
@@ -114,7 +115,7 @@ public class CategoryService {
             log.warn("Admin with id:{} is trying to create existing category with key:{}", adminId, newDto.getKey());
             throw new CategoryExistsException(
                     messageSource
-                            .getMessage("category.already.exists",null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+                            .getMessage("category.already.exists",null, LanguageUtil.currentLocale())
             );
         }
         Optional<CategoryEntity> optionalByOrder = repository.findByOrderNumber(newDto.getOrderNumber());
@@ -122,7 +123,7 @@ public class CategoryService {
             log.warn("Admin with id:{} is trying to create existing category with order number:{}",adminId, newDto.getOrderNumber());
             throw new IllegalArgumentException(
                     messageSource
-                            .getMessage("category.position.taken",null, Locale.of(LanguageUtil.currentLang().name().toLowerCase())));
+                            .getMessage("category.position.taken",null, LanguageUtil.currentLocale()));
         }
     }
 
@@ -133,7 +134,7 @@ public class CategoryService {
             log.warn("Admin with id:{} is trying to update category with id:{} with existing key:{}",adminId,id,newDto.getKey());
             throw new CategoryExistsException(
                     messageSource
-                            .getMessage("category.already.exists",null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+                            .getMessage("category.already.exists",null, LanguageUtil.currentLocale())
             );
         }
         Optional<CategoryEntity> optionalByOrder = repository.findByOrderNumber(newDto.getOrderNumber());
@@ -141,7 +142,7 @@ public class CategoryService {
             log.warn("Admin with id:{} is trying to update category with id:{} with taken order number:{}",adminId,id,newDto.getOrderNumber());
             throw new IllegalArgumentException(
                     messageSource
-                            .getMessage("category.position.taken",null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+                            .getMessage("category.position.taken",null, LanguageUtil.currentLocale())
             );
         }
     }

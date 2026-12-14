@@ -9,6 +9,7 @@ import kunuz.uz.api.service.CategoryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,31 +21,36 @@ public class CategoryController {
     @Autowired
     private CategoryService service;
 
+    @PreAuthorize(value = "hasRole('ADMIN')")
     @PostMapping(value = "")
     public ResponseEntity<CategoryResponseDTO> create(@Valid @RequestBody CategoryRequestDTO dto){
         return ResponseEntity.status(HttpStatus.CREATED).body(service.create(dto));
     }
 
+    @PreAuthorize(value = "hasRole('ADMIN')")
     @PutMapping(value = "")
     public ResponseEntity<CategoryResponseDTO> update(@RequestParam(value = "id") Integer id,
                                                     @Valid @RequestBody CategoryRequestDTO dto){
         return ResponseEntity.ok(service.update(id,dto));
     }
 
+
+    @PreAuthorize(value = "hasRole('ADMIN')")
     @DeleteMapping(value = "")
     public ResponseEntity<?> delete(@RequestParam(value = "id") Integer id){
         service.delete(id);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
+    @PreAuthorize(value = "hasRole('ADMIN')")
     @GetMapping(value = "/list")
     public ResponseEntity<List<CategoryResponseDTO>> all(){
         return ResponseEntity.ok(service.all());
     }
 
     @GetMapping(value = "/byLang")
-    public ResponseEntity<List<CategoryShort>> allByLang(@RequestHeader(value = "Accept-Language", defaultValue = "UZ") Language language){
-        return ResponseEntity.ok(service.allByLanguage(language));
+    public ResponseEntity<List<CategoryShort>> allByLang(){
+        return ResponseEntity.ok(service.allByLanguage());
     }
 
 }
