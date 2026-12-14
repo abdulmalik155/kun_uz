@@ -2,6 +2,7 @@ package kunuz.uz.api.service;
 
 import kunuz.uz.api.dto.request.profile.*;
 import kunuz.uz.api.dto.response.ProfileResponseDTO;
+import kunuz.uz.api.entity.AttachEntity;
 import kunuz.uz.api.entity.ProfileEntity;
 import kunuz.uz.api.enums.ProfileRole;
 import kunuz.uz.api.enums.ProfileStatus;
@@ -52,7 +53,10 @@ public class ProfileService {
     @Autowired
     private MessageSource messageSource;
 
-    @Transactional(rollbackFor = {RuntimeException.class})
+    @Autowired
+    private AttachService attachService;
+
+    @Transactional
     public ProfileResponseDTO create(ProfileRequestDTO dto) {
         createCheck(dto);
         Long adminId = SecurityUtil.currentUserId();
@@ -99,7 +103,7 @@ public class ProfileService {
         }
     }
 
-    @Transactional(rollbackFor = {RuntimeException.class})
+    @Transactional
     public ProfileResponseDTO updateForAdmin(Long profileId, ProfileUpdateDTO newDto) {
         Long adminId = SecurityUtil.currentUserId();
         Optional<ProfileEntity> optionalExisting = repository.findByUsernameAndVisibleTrue(newDto.getUsername().trim());
@@ -135,6 +139,7 @@ public class ProfileService {
         return responseDTO;
     }
 
+    @Transactional
     public ProfileResponseDTO updateDetail(ProfileUpdateDetailDTO dto) {
         Long profileId = SecurityUtil.currentUserId();
         ProfileEntity entityToUpdate = getOrThrow(profileId);
@@ -159,6 +164,7 @@ public class ProfileService {
         return optional.get();
     }
 
+    @Transactional
     public void deleteById(Long profileId) {
         Long adminId = SecurityUtil.currentUserId();
         ProfileEntity existing = getOrThrow(profileId);
@@ -173,6 +179,7 @@ public class ProfileService {
         log.info("Profile with id:{} was soft deleted(visible=false) by admin with id:{}", profileId, adminId);
     }
 
+    @Transactional
     public Boolean updatePassword(ProfilePasswordUpdateDTO dto) {
         ProfileEntity entity = getOrThrow(SecurityUtil.currentUserId());
         if (!encoder.matches(dto.getCurrentPassword(), entity.getPassword())) {
@@ -195,10 +202,10 @@ public class ProfileService {
     }
 
     public Page<ProfileResponseDTO> paging(int page, int size) {
-        PaginationUtil.check(page, size);
-        page--;
+        Long adminId = SecurityUtil.currentUserId();
+        page = PaginationUtil.check(page, size);
         PageRequest request = PageRequest.of(page, size, Sort.by("createdDate").descending());
-        Page<ProfileEntity> entities = repository.findAllWithRole(SecurityUtil.currentUserId(), request);
+        Page<ProfileEntity> entities = repository.findAll(adminId, request);
         return new PageImpl<>(util.toDtoList(entities.getContent()), entities.getPageable(), entities.getTotalElements());
     }
 
@@ -226,5 +233,21 @@ public class ProfileService {
             list.add(dto);
         }
         return list;
+    }
+
+    @Transactional
+    public void updatePhoto(String fileId) {
+        Long currentUserId = SecurityUtil.currentUserId();
+        ProfileEntity entity = getOrThrow(currentUserId);
+        String profileCurrentPhotoId = entity.getPhotoId();
+        if(profileCurrentPhotoId != null && profileCurrentPhotoId.equals(fileId)){
+            return;
+        }
+        AttachEntity attachEntity = attachService.getOrThrow(fileId);
+        repository.updatePhotoById(entity.getId(), attachEntity.getId(), LocalDateTime.now());
+        if(profileCurrentPhotoId == null ){
+            return;
+        }
+        attachService.delete(profileCurrentPhotoId);
     }
 }

@@ -208,7 +208,7 @@ public class AttachService {
         log.info("Attach media with id:{} is deleted by profile with id:{}", id, creatorId);
     }
 
-    private AttachEntity getOrThrow(String fileId) {
+    public AttachEntity getOrThrow(String fileId) {
         Optional<AttachEntity> optional = repository.findById(fileId);
         if (optional.isEmpty()) {
             log.warn("File with id:{} was not found", fileId);

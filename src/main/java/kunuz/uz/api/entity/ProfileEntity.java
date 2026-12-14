@@ -67,7 +67,7 @@ public class ProfileEntity {
     @Column(name = "admin_id")
     private Long adminId;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "admin_id", insertable = false, updatable = false, nullable = false)
     private ProfileEntity admin;
 

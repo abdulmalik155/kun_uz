@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.PagingAndSortingRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -31,8 +32,8 @@ public interface ProfileRepository extends CrudRepository<ProfileEntity, Long>, 
     @Query(value = "UPDATE ProfileEntity AS p SET p.visible = FALSE, p.deletedDate = ?2 WHERE p.id = ?1")
     void updateVisibleById(Long id, LocalDateTime deletedDate);
 
-    @Query(value = "SELECT p FROM ProfileEntity AS p INNER JOIN FETCH p.roleList WHERE p.visible = TRUE AND p.adminId = ?1 ")
-    Page<ProfileEntity> findAllWithRole(Long adminId, Pageable pageable);
+    @Query(value = "SELECT p FROM ProfileEntity AS p WHERE p.visible = TRUE AND p.adminId = ?1 ")
+    Page<ProfileEntity> findAll(Long adminId, Pageable pageable);
 
     Optional<ProfileEntity> findByIdAndVisibleTrue(Long id);
 
@@ -46,4 +47,16 @@ public interface ProfileRepository extends CrudRepository<ProfileEntity, Long>, 
             " AND rL.role = ?2 " +
             " AND p.status = 'ACTIVE' ")
     Optional<ProfileShort> findByIdShort(Long id, ProfileRole role);
+
+    @Modifying
+    @Transactional
+    @Query(value = """
+            UPDATE ProfileEntity AS p
+            SET p.updatedDate = :updatedDate,
+            p.photoId = :fileId
+            WHERE p.id = :profileId AND p.visible = TRUE
+            """)
+    void updatePhotoById(@Param(value = "profileId") Long profileId,
+                         @Param(value = "fileId") String fileId,
+                         @Param(value = "updatedDate") LocalDateTime updatedDate);
 }

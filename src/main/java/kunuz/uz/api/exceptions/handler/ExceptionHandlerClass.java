@@ -70,10 +70,10 @@ public class ExceptionHandlerClass extends ResponseEntityExceptionHandler {
         return new ResponseEntity<>(body, headers, status);
     }
 
-    protected @Nullable ResponseEntity<Object> handleNoResourceFoundException( NoResourceFoundException ex,
-                                                                            HttpHeaders headers,
-                                                                            HttpStatusCode status,
-                                                                            WebRequest request) {
+    protected @Nullable ResponseEntity<Object> handleNoResourceFoundException(NoResourceFoundException ex,
+                                                                              HttpHeaders headers,
+                                                                              HttpStatusCode status,
+                                                                              WebRequest request) {
         Map<String, Object> body = new HashMap<>();
         body.put("timestamp", new Date());
         body.put("status", status.value());
@@ -188,10 +188,12 @@ public class ExceptionHandlerClass extends ResponseEntityExceptionHandler {
     public ResponseEntity<Object> handleRegionNotFoundException(RegionNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
     }
+
     @ExceptionHandler(value = SectionNotFoundException.class)
     public ResponseEntity<Object> handleSectionNotFoundException(SectionNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
     }
+
     /*@ExceptionHandler(value = CategoryNotFoundException.class)
     public ResponseEntity<Object> handleCategoryNotFoundException(CategoryNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
@@ -200,10 +202,12 @@ public class ExceptionHandlerClass extends ResponseEntityExceptionHandler {
     public ResponseEntity<Object> handleRegionExistsException(RegionExistsException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
+
     @ExceptionHandler(value = SectionExistsException.class)
     public ResponseEntity<Object> handleSectionExistsException(SectionExistsException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
+
     @ExceptionHandler(value = CategoryExistsException.class)
     public ResponseEntity<Object> handleCategoryExistsException(CategoryExistsException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
@@ -269,71 +273,67 @@ public class ExceptionHandlerClass extends ResponseEntityExceptionHandler {
     public ResponseEntity<Object> handleDataIntegrityViolationException(DataIntegrityViolationException ex) {
         Throwable rootCause = ex.getMostSpecificCause();
 
-        if(rootCause instanceof SQLException slqEx){
+        if (rootCause instanceof SQLException slqEx) {
             String errCode = slqEx.getSQLState();
             log.warn("Data integrity violation exception: {}", errCode);
-            return switch (errCode){
+            return switch (errCode) {
                 case null -> ResponseEntity
                         .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                        .body(Map.of("timestamp", new Date(),"status", HttpStatus.INTERNAL_SERVER_ERROR,"error", "Database connection unavailable"));
-                case "23514"-> // check constraint violation
+                        .body(Map.of("timestamp", new Date(), "status", HttpStatus.INTERNAL_SERVER_ERROR, "error", "Database connection unavailable"));
+                case "23514" -> // check constraint violation
                         ResponseEntity
-                        .status(HttpStatus.BAD_REQUEST)
-                        .body(Map.of("timestamp", new Date(),"status", HttpStatus.BAD_REQUEST, "error", "Data integrity error"));
-                case "23505"->//unique constraint violation
+                                .status(HttpStatus.BAD_REQUEST)
+                                .body(Map.of("timestamp", new Date(), "status", HttpStatus.BAD_REQUEST, "error", "Data integrity error"));
+                case "23505" ->//unique constraint violation
                         ResponseEntity
                                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
                                 .body(Map.of("timestamp", new Date(), "status", HttpStatus.INTERNAL_SERVER_ERROR, "error", "Duplicate entry"));
-                case "23503"->//foreign key constraint violation
+                case "23503" ->//foreign key constraint violation
                         ResponseEntity
                                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
                                 .body(Map.of("timestamp", new Date(), "status", HttpStatus.INTERNAL_SERVER_ERROR, "error", "Data integrity error"));
-                default->
-                        ResponseEntity
-                                .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                                .body(Map.of("timestamp", new Date(),"status", HttpStatus.INTERNAL_SERVER_ERROR,"error", "Database error occurred"));
+                default -> ResponseEntity
+                        .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                        .body(Map.of("timestamp", new Date(), "status", HttpStatus.INTERNAL_SERVER_ERROR, "error", "Database error occurred"));
             };
         }
         log.warn("Data integrity violation exception");
 
         return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("timestamp", new Date(),"status", HttpStatus.INTERNAL_SERVER_ERROR,"error", "Unexpected error occurred"));
+                .body(Map.of("timestamp", new Date(), "status", HttpStatus.INTERNAL_SERVER_ERROR, "error", "Unexpected error occurred"));
     }
 
     @ExceptionHandler(DataAccessException.class)
     public ResponseEntity<Object> handleDataAccessException(DataAccessException ex) {
         Throwable rootCause = ex.getMostSpecificCause();
 
-        if(rootCause instanceof SQLException slqEx){
+        if (rootCause instanceof SQLException slqEx) {
             String errCode = slqEx.getSQLState();
             log.warn("Data access violation exception: {}", errCode);
-            return switch (errCode){
+            return switch (errCode) {
                 case null -> ResponseEntity
                         .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                        .body(Map.of("timestamp", new Date(),"status", HttpStatus.INTERNAL_SERVER_ERROR,"error", "Database connection unavailable"));
-                case "P0011"-> ResponseEntity
+                        .body(Map.of("timestamp", new Date(), "status", HttpStatus.INTERNAL_SERVER_ERROR, "error", "Database connection unavailable"));
+                case "P0011" -> ResponseEntity
                         .status(HttpStatus.BAD_REQUEST)
-                        .body(Map.of("timestamp", new Date(),"status", HttpStatus.BAD_REQUEST, "error", "Invalid reaction type"));
-                case "P0012"->
-                    ResponseEntity
-                            .status(HttpStatus.NOT_FOUND)
-                                    .body(Map.of("timestamp", new Date(), "status", HttpStatus.NOT_FOUND, "error", "User or article not found"));
-                default->
-                    ResponseEntity
-                            .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                                    .body(Map.of("timestamp", new Date(),"status", HttpStatus.INTERNAL_SERVER_ERROR,"error", "Database error occurred"));
+                        .body(Map.of("timestamp", new Date(), "status", HttpStatus.BAD_REQUEST, "error", "Invalid reaction type"));
+                case "P0012" -> ResponseEntity
+                        .status(HttpStatus.NOT_FOUND)
+                        .body(Map.of("timestamp", new Date(), "status", HttpStatus.NOT_FOUND, "error", "User or article not found"));
+                default -> ResponseEntity
+                        .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                        .body(Map.of("timestamp", new Date(), "status", HttpStatus.INTERNAL_SERVER_ERROR, "error", "Database error occurred"));
             };
         }
 
-        log.warn("Data access violation exception {}", ex.getMostSpecificCause().getCause().getMessage());
+        log.warn("Data access violation exception {}", ex.getMostSpecificCause().getMessage());
 
         return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("timestamp", new Date(),"status", HttpStatus.INTERNAL_SERVER_ERROR,"error", "Unexpected error occurred"));
+                .body(Map.of("timestamp", new Date(), "status", HttpStatus.INTERNAL_SERVER_ERROR, "error", "Unexpected error occurred"));
 
     }
-
 
 
 }

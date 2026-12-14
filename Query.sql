@@ -1,4 +1,4 @@
-select * from profile;
+select * from profile where  id = 1;
 select * from comment;
 update profile set status = 'NOT_ACTIVE' where id = 526;
 select * from comment;
