@@ -17,6 +17,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -36,6 +37,7 @@ public class RegionService {
     @Autowired
     private MessageSource messageSource;
 
+    @Transactional
     public RegionResponseDTO create(RegionRequestDTO newDto) {
         Long adminId = SecurityUtil.currentUserId();
         checkKeyAndOrder(newDto);
@@ -43,15 +45,16 @@ public class RegionService {
         entity.setVisible(true);
         entity.setAdminId(adminId);
         RegionEntity saved = repository.save(entity);
-        log.info("Region with id:{} was saved by admin with id:{}", entity.getId(), adminId);
+        log.info("Region with id:{} was saved by admin with id:{}", saved.getId(), adminId);
         RegionResponseDTO responseDTO = util.toDto(saved);
         return responseDTO;
     }
 
+    @Transactional
     public RegionResponseDTO update(Integer regionId, RegionRequestDTO dto) {
         Long adminId = SecurityUtil.currentUserId();
-        checkKeyAndOrder(regionId, dto);
         RegionEntity existing = getOrThrow(regionId);
+        checkKeyAndOrder(existing, regionId, dto);
         if (!existing.getAdminId().equals(adminId)) {
             log.warn("Admin with id:{} is not the creator of region with id:{}", adminId, existing.getId());
             throw new AccessForbiddenException(
@@ -66,18 +69,19 @@ public class RegionService {
         return responseDTO;
     }
 
+    @Transactional
     public void delete(Integer id) {
         Long adminId = SecurityUtil.currentUserId();
-        RegionEntity existing = getOrThrow(id);
-        if (!existing.getAdminId().equals(adminId)) {
-            log.warn("Admin with id:{} is not the creator of region with id:{}", adminId, existing.getId());
+        boolean existsByIdAndAdminId = repository.existsByIdAndAdminIdAndVisibleTrue(id, adminId);
+        if (!existsByIdAndAdminId) {
+            log.warn("Admin with id:{} is not the creator of region with id:{}", adminId, id);
             throw new AccessForbiddenException(
                     messageSource
                             .getMessage("region.forbidden.delete", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
             );
         }
         repository.updateVisibleById(id, LocalDateTime.now());
-        log.info("Region with id:{} was soft deleted (visible=false) by admin with id:{}", existing.getId(), adminId);
+        log.info("Region with id:{} was soft deleted (visible=false) by admin with id:{}", id, adminId);
     }
 
     public List<RegionResponseDTO> all(/**/) {
@@ -85,7 +89,8 @@ public class RegionService {
         return util.toDtoList(entities);
     }
 
-    public List<RegionShort> getByLanguage(Language language) {
+    public List<RegionShort> getByLanguage() {
+        Language language = LanguageUtil.currentLang();
         if (language == null) {
             throw new IllegalArgumentException("Language of name of region is required");
         }
@@ -107,41 +112,45 @@ public class RegionService {
 
     private void checkKeyAndOrder(RegionRequestDTO newDto) {
         Long adminId = SecurityUtil.currentUserId();
-        Optional<RegionEntity> optionalByKey = repository.findByKey(newDto.getKey());
-        if (optionalByKey.isPresent()) {
-            log.warn("Admin with id:{} is trying to create existing region with key:{}",adminId, newDto.getKey());
+        boolean existsByKey = repository.existsByKeyAndVisibleTrue(newDto.getKey());
+        if (existsByKey) {
+            log.warn("Admin with id:{} is trying to create existing region with key:{}", adminId, newDto.getKey());
             throw new RegionExistsException(
                     messageSource
                             .getMessage("region.already.exists", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
             );
         }
-        Optional<RegionEntity> optionalOrder = repository.findByOrderNumber(newDto.getOrderNumber());
-        if (optionalOrder.isPresent()) {
-            log.warn("Admin with id:{} is trying to create existing region with order number:{}",adminId, newDto.getOrderNumber());
-            throw new IllegalArgumentException(
+        boolean existsByOrderNumber = repository.existsByOrderNumberAndVisibleTrue(newDto.getOrderNumber());
+        if (existsByOrderNumber) {
+            log.warn("Admin with id:{} is trying to create existing region with order number:{}", adminId, newDto.getOrderNumber());
+            throw new RegionExistsException(
                     messageSource
                             .getMessage("region.position.taken", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
             );
         }
     }
 
-    private void checkKeyAndOrder(Integer id, RegionRequestDTO newDto) {
+    private void checkKeyAndOrder(RegionEntity entity, Integer regionId, RegionRequestDTO newDto) {
         Long adminId = SecurityUtil.currentUserId();
-        Optional<RegionEntity> optionalKey = repository.findByKey(newDto.getKey());
-        if (optionalKey.isPresent() && !optionalKey.get().getId().equals(id)) {
-            log.warn("Admin with id:{} is trying to update region with id:{} with existing key:{}",adminId,id,newDto.getKey());
-            throw new AppBadException(
-                    messageSource
-                            .getMessage("region.key.already.exists", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
-            );
+        if (!entity.getKey().equals(newDto.getKey())) {
+            boolean existsByKey = repository.existsByKeyAndVisibleTrueAndIdNot(newDto.getKey(), regionId);
+            if (existsByKey) {
+                log.warn("Admin with id:{} is trying to update region with id:{} with existing key:{}", adminId, regionId, newDto.getKey());
+                throw new AppBadException(
+                        messageSource
+                                .getMessage("region.key.already.exists", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+                );
+            }
         }
-        Optional<RegionEntity> optionalOrder = repository.findByOrderNumber(newDto.getOrderNumber());
-        if (optionalOrder.isPresent() && !optionalOrder.get().getId().equals(id)) {
-            log.warn("Admin with id:{} is trying to update region with id:{} with taken order number:{}",adminId,id,newDto.getOrderNumber());
-            throw new IllegalArgumentException(
-                    messageSource
-                            .getMessage("region.position.taken", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
-            );
+        if (!entity.getOrderNumber().equals(newDto.getOrderNumber())) {
+            boolean existsByOrderNumber = repository.existsByOrderNumberAndVisibleTrueAndIdNot(newDto.getOrderNumber(), regionId);
+            if (existsByOrderNumber) {
+                log.warn("Admin with id:{} is trying to update region with id:{} with taken order number:{}", adminId, regionId, newDto.getOrderNumber());
+                throw new IllegalArgumentException(
+                        messageSource
+                                .getMessage("region.position.taken", null, Locale.of(LanguageUtil.currentLang().name().toLowerCase()))
+                );
+            }
         }
     }
 

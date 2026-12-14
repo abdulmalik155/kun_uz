@@ -32,7 +32,7 @@ public class RegionEntity {
     private String nameEn;
 
     @Column(name = "visible", nullable = false, columnDefinition = "boolean default true")
-    private Boolean visible;
+    private Boolean visible = Boolean.TRUE;
 
     @Column(name = "key", unique = true, nullable = false, columnDefinition = "varchar(255) default 'region'")
     private String key;

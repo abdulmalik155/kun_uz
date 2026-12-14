@@ -1,7 +1,6 @@
 package kunuz.uz.api.dto.response;
 
 
-import kunuz.uz.api.mapper.region.RegionShort;
 import lombok.Getter;
 import lombok.Setter;
 
