@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -49,6 +50,7 @@ public class CommentController {
         return ResponseEntity.ok(resultList);
     }
 
+    @PreAuthorize(value = "hasRole('ADMIN')")
     @GetMapping("/paging/{id}")
     public ResponseEntity<Page<CommentShortInfo>> paging(@PathVariable("id") UUID articleId,
                                                                  @RequestParam(value = "page", defaultValue = "1") int page,
@@ -79,6 +81,7 @@ public class CommentController {
         }
         return ResponseEntity.ok(resultList);
     }
+
 
     @GetMapping("/full-info-comment-list/{id}")
     public ResponseEntity<List<CommentFullInfo>> getCommentListByArticleIdFull(@PathVariable("id") UUID articleId){
